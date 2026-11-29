@@ -1,0 +1,64 @@
+---
+title: "HAS1 / PLIN2 fibroblasts in IPF lung (GSE136831, GSE128033 vs GSE135893)"
+subtitle: "Can the HAS1-high and PLIN2+ fibroblasts of Habermann et al. (2020) be identified in the other two cohorts of the integrated object?"
+date: today
+jupyter: ipf578_single_cell_venv_310
+---
+
+## Overview
+
+Companion book of the main analysis ([01_main_analysis](../01_main_analysis/Main_Analysis.html){target="_blank"}), the DGE book ([02_dge_analysis](../02_dge_analysis/DGE_Analysis.html){target="_blank"}) and the METAFlux book
+([04_metaflux_analysis](../04_metaflux_analysis/METAFlux_Analysis.html){target="_blank"}). Habermann et al. (Sci Adv 2020, GSE135893) described two fibroblast states in pulmonary-fibrosis lungs:
+**HAS1-high fibroblasts** (IPF-restricted, subpleural, ECM-producing) and **PLIN2+ lipofibroblast-like fibroblasts**. This book asks whether these states can be identified in the fibroblast lineage
+(`Fibroblast`, `Myofibroblast`) of the other two cohorts of the integrated object, **GSE136831 and GSE128033** (whole-cell scRNA-seq, 6,560 fibroblast-lineage cells in 56 samples), and, if so, how they differ between IPF and
+Control and with whom they communicate. The reference states are the **GSE135893 cells inside the object** (author labels `cta_author_GSE135893`: HAS1 High 146 cells from one IPF sample, PLIN2+ 1,139 cells from 11 samples,
+Fibroblasts 265, Myofibroblasts 929); they are never part of the discovery set and serve as the held-out validation (leave-one-donor-out). All chapters use the **full object** (279,738 cells); there is no geosketch pilot.
+
+```{python}
+#| label: key-framing
+#| output: asis
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd().parent / "lib"))
+from ipf578 import *
+from has1_plin2 import key_framing
+d, _ = load_ipf_design()
+print(key_framing(d))
+```
+
+## Chapters
+
+1. **Process map**: the analysis as a tube map with the selected path and the options tested but not used.
+2. **Literature and marker table**: 78 cited claims with supporting excerpts (59 checked against the full text; 19 claims from 9 sources flagged as not verified), 35 references and the tiered marker table (73 rows).
+3. **Reference signatures**: donor-aware pseudobulk DE of the published HAS1-high and PLIN2+ states, from the GSE135893 cells in the object (single-donor fallback for HAS1-high).
+4. **Detection and ambient audit**: detection of the candidate genes in GSE136831 and GSE128033 fibroblast-lineage cells (per dataset), ambient-RNA check of PLIN2, detection-aware signatures (`design/HAS1_PLIN2_fib_signatures.yaml`).
+5. **Fibroblast subclustering**: Leiden sweep on the discovery fibroblast lineage, marker and programme panels, PROGENy / CollecTRI activities, dataset composition.
+6. **Scores, transfer, consensus and decision brief**: per-cell scores against 1,000 detection-matched random sets, CellTypist transfer with leave-one-donor-out on GSE135893, consensus calls and the brief for the analyst gate (discrete / programme / not resolvable).
+7. **Annotation**: runs after the gate; the `cta_` column, its colours (CIEDE2000) and the save of the project object.
+8. **Abundance and correlates**: per-sample abundance (binomial GLMM with dataset covariate) and correlates (cell-type composition, donor covariates).
+9. **New states: DGE and pathways**: patient-level pseudobulk DGE, fgsea / ORA, decoupler PROGENy / CollecTRI, links to books 02 and 04.
+10. **LIANA and Tensor-cell2cell**: detection of the literature ligand-receptor axes, LIANA+ consensus per condition, patient-level DE-based CCC and Tensor-cell2cell over the 56 samples.
+11. **Multi-hop signalling chains**: A -> X -> B chains through the new states with receptor-linked pathway / TF activity in X and per-sample consistency (hypotheses).
+
+## Key findings
+
+To be filled after the chapters have been run on the full object. The key framing above follows the analyst gate decision in the design file; the numbers of this page are taken from the executed chapters (the chapter legends hold the exact values).
+
+| question | result |
+|---|---|
+| Are the defining markers detected in GSE136831 / GSE128033 (per dataset), and are they ambient? | to be filled (chapter 02) |
+| Is there a HAS1 / PLIN2 subcluster? | to be filled (chapter 03) |
+| Do cells score above a detection-matched null (positive control: LIMCH1 lipofibroblast set)? | to be filled (chapter 04) |
+| Does reference transfer find them, and is the state predictable on a held-out reference donor? | to be filled (chapter 04) |
+| Consensus and gate decision | to be filled (chapter 04 decision brief; analyst decision in the design file) |
+| IPF vs Control and covariates | to be filled (chapters 06-07) |
+| Cell-cell communication | to be filled (chapters 08-09) |
+
+## How to read this book
+
+- Each chapter starts with its aim, the methods in a table and a **Best practice** box; all code is included and folded (**Show code**).
+- Figures and tables are numbered continuously through the book. Every legend has a download link (figures as pdf, tables as full Excel files; the interactive tables show the first 200 rows). Groups of figures of the same type are in drop-down menus that work without JavaScript.
+- **Statistics**: one sample per patient (one patient, SC31 in GSE128033, has two samples). Dataset and diagnosis are partly confounded (GSE128033 is IPF-rich), so dataset is a covariate in abundance, correlates and DE; abundance tests use a binomial GLMM with a sample-level random effect, DE uses patient-level pseudobulks. Benjamini-Hochberg FDR within each family.
+- **Names**: `HAS1hi_sig` / `PLIN2fib_sig` are the detection-aware reference signatures; the levels of `cta_celltypes_including_HAS1_and_PLIN2_Fibs` are discrete states or reference-programme states, according to the (per-state) gate decision.
+- **Outputs**: `workdir/analysis_V2/has1_plin2/full/` (tables), `design/HAS1_PLIN2_*` (markers, signatures, colours, literature), obs columns in `data/anndata/IPF578_full.h5ad` after the gate (`cta_celltypes_including_HAS1_and_PLIN2_Fibs`, `_color`, scores, flags; md5 and manifest row).
+- **Skill**: the procedure, thresholds and gotchas are documented in the skill `sc-HAS1-PLIN2-fib-deep-research`; the design-file section `has1_plin2` holds all parameters.

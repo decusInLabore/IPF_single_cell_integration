@@ -1,0 +1,70 @@
+{
+  "00_process_map.qmd": {
+    "figures": 1,
+    "tables": 2
+  },
+  "01_setup_design.ipynb": {
+    "figures": 2,
+    "tables": 5
+  },
+  "02_reference_gene_sets.ipynb": {
+    "figures": 0,
+    "tables": 2
+  },
+  "03_load_qc.ipynb": {
+    "figures": 5,
+    "tables": 3
+  },
+  "04_ambient_doublets.ipynb": {
+    "figures": 4,
+    "tables": 3
+  },
+  "05_normalise_pca_sketch.ipynb": {
+    "figures": 6,
+    "tables": 3
+  },
+  "06_integration_benchmark.ipynb": {
+    "figures": 48,
+    "tables": 4
+  },
+  "07_clustering_annotation.ipynb": {
+    "figures": 14,
+    "tables": 2
+  },
+  "08_dimred_plots.ipynb": {
+    "figures": 96,
+    "tables": 1
+  },
+  "09_cell_cycle.ipynb": {
+    "figures": 3,
+    "tables": 1
+  },
+  "10_cell_numbers.ipynb": {
+    "figures": 4,
+    "tables": 2
+  },
+  "11_average_expression.ipynb": {
+    "figures": 0,
+    "tables": 2
+  },
+  "12_cluster_markers.ipynb": {
+    "figures": 1,
+    "tables": 39
+  },
+  "13_heatmaps_dotplots_violins.ipynb": {
+    "figures": 25,
+    "tables": 1
+  },
+  "06a_qc_cell_cycle_scan.ipynb": {
+    "figures": 4,
+    "tables": 2
+  },
+  "06b_qc_integration_scan.ipynb": {
+    "figures": 47,
+    "tables": 3
+  },
+  "06_integration.ipynb": {
+    "figures": 7,
+    "tables": 2
+  }
+}

@@ -1,0 +1,19 @@
+# analysis_V2: code, notebooks (stripped by nbstripout), design and lock files only
+slurm/logs/
+**/.quarto/
+**/_freeze/
+**/_process_map/
+**/renv/library/
+**/renv/staging/
+**/.ipynb_checkpoints/
+**/__pycache__/
+*.h5ad
+*.rds
+*.Rds
+*.RData
+*.mtx
+*.mtx.gz
+*.pdf
+*.png
+!claude_skills/**/*.png
+!0*_analysis/crick_logo.png

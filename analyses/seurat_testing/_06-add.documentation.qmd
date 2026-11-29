@@ -1,0 +1,7 @@
+
+## Documentation
+```{r documentation, eval=TRUE, echo=F, results=T}
+print(paste0("Analysisdirectory: ", getwd()))
+
+sessionInfo()
+```

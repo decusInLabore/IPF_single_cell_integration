@@ -1,0 +1,229 @@
+
+########################
+## Start workflow
+
+# OsC = "Your Seurat object"
+
+## Start workflow
+########################
+
+
+########################
+## Start workflow
+# module purge
+# ml Singularity/3.6.4
+# singularity shell --bind  /nemo:/nemo,/camp:/camp /nemo/stp/babs/working/boeings/singularity_images/r431.ubuntu.22.04.sif;
+
+## Switch to LIANA folder and start R
+# R
+
+## Convert SeuratV5 object to anndata
+if (!file.exists("renv.lock")){
+renv::init(
+bare = TRUE,
+bioconductor = TRUE,
+prompt = FALSE
+)
+} else {
+renv::restore(prompt = FALSE)
+}
+
+library(Seurat)
+
+FN <- "../../../../workdir/temp/temp.workspace.RData"
+if (file.exists(FN)){
+load(FN)
+} else {
+pos <- grep("biologic.Robj", list.files("../../../../data/biologic_active_object/"))
+if (length(pos) ==1){
+source("load.biologic.robj.R")
+}
+}
+
+SeuratFN <- paste0(Obio@parameterList$localWorkDir, list.files(Obio@parameterList$localWorkDir)[grep(".Seurat.Robj", list.files(Obio@parameterList$localWorkDir))])
+if (file.exists(SeuratFN)){
+load(SeuratFN)
+}
+
+
+## Ontology testing
+if (!requireNamespace("ontoProc", quietly = TRUE)) {
+    renv::install("bioc::ontoProc")
+}
+
+if (!requireNamespace("ontologyIndex", quietly = TRUE)) {
+renv::install("bioc::ontologyIndex")
+}
+
+if (!requireNamespace("BiocFileCache", quietly = TRUE)) {
+renv::install("bioc::BiocFileCache")
+}
+
+if (!requireNamespace("celldex", quietly = TRUE)) {
+renv::install("bioc::celldex")
+}
+
+
+
+# source https://bioconductor.org/books/release/SingleRBook/exploiting-the-cell-ontology.html
+
+
+cl <- ontoProc::getOnto("cellOnto")
+
+# Human
+# review genes: head(names(ref))
+ref <- celldex::NovershternHematopoieticData()
+
+# 66 celltypes
+ref <- celldex::HumanPrimaryCellAtlasData()
+ref <- celldex::DatabaseImmuneCellExpressionData()
+ref <- celldex::BlueprintEncodeData()
+ref <- celldex::MonacoImmuneData()
+
+#Mouse
+# 22 cell types
+ref <- celldex::MouseRNAseqData()
+# 96 cell types
+ref <- celldex::ImmGenData()
+
+# pango DG
+# Assuming you have a data frame `pangodb` with a column `cell_type`
+# And a mapping `cl_mapping` with columns `cell_type` and `cl_term`
+
+pangodb <- merge(pangodb, cl_mapping, by = "cell_type", all.x = TRUE)
+
+
+
+## Create translation data.frame
+translated <- cl$name[ref$label.ont]
+
+dfTranslation <- data.frame(
+label.ont = ref$label.ont,
+label.main = ref$label.main,
+label.fine = ref$label.fine,
+translated = translated
+)
+
+dfOnto <- unique(dfTranslation[, c("label.ont", "translated")])
+
+library(scran)
+out <- scran::pairwiseWilcox( ref, ref$label.ont, direction="up")
+
+markers <- scran::getTopMarkers(out$statistics, out$pairs, n=40)
+
+
+
+
+
+head(translated)
+
+Seurat::DefaultAssay(OsC) <- "RNA"
+
+#Necessary to remove dim redicutions
+#OsCsub <- Seurat::DietSeurat(OsC)
+
+OsCsub <- Seurat::DietSeurat(
+OsC,
+# counts = TRUE, # so, raw counts save to adata.layers['counts']
+layers = c("counts", "data"), # so, log1p counts save to adata.X when scale.data = False, else adata.layers['data']
+scale.data = FALSE, # if only scaled highly variable gene, the export to h5ad would fail. set to false
+features = rownames(OsC), # export all genes, not just top highly variable genes
+assays = "RNA",
+dimreducs = c("pca","umap"),
+graphs = c("RNA_nn", "RNA_snn"), # to RNA_nn -> distances, RNA_snn -> connectivities
+misc = TRUE
+)
+
+sce <- Seurat::as.SingleCellExperiment(OsCsub, assay = "RNA")
+
+library(SingleR)
+pred.ref.ont <- SingleR::SingleR(
+    test = sce,
+    ref = ref,
+    assay.type.test=1,
+    labels = ref$label.ont,
+    de.method = "wilcox"
+)
+
+OsC <- AddMetaData(OsC, pred.ref.ont$labels, col.name = 'auto_cell_type_ontology')
+
+pred.ref <- SingleR::SingleR(
+test = sce,
+ref = ref,
+assay.type.test=1,
+labels = ref$label.fine,
+de.method = "wilcox"
+)
+
+dfAdd <- data.frame(
+    pred.ref$scores
+)
+row.names(dfAdd) <- rownames(pred.ref)
+names(dfAdd) <-gsub(" ", "_", names(dfAdd))
+names(dfAdd) <-gsub("\\.", "_", names(dfAdd))
+
+dfAdd[["X"]] <- row.names(pred.ref)
+
+order <- c(
+"X",
+names(dfAdd)[!names(dfAdd) %in% "X"]
+)
+
+dfAdd <- dfAdd[,order]
+
+FN <- "../../../../html_local/report_tables/celltype.assignment.per.cell.csv"
+
+write.csv(
+    dfAdd,
+    file = FN,
+    row.names = FALSE
+)
+
+OsC <- Seurat::AddMetaData(OsC, pred.ref$labels, col.name = 'auto_cell_type')
+OsC@meta.data$auto_cell_type <- gsub(" ", "_", OsC@meta.data$auto_cell_type)
+
+# dim(data.frame(pred.ref.ont))
+
+sce = bind_formal_tags(ref, "label.fine", pred.ref)
+
+parents <- cl$parents
+self <- rep(names(parents), lengths(parents))
+
+library(igraph)
+g <- make_graph(rbind(unlist(parents), self))
+g
+
+# source https://bioconductor.org/books/release/SingleRBook/exploiting-the-cell-ontology.html
+
+ref2 <- ImmGenData(cell.ont="nonna")
+lca2 <- findCommonAncestors(MouseRNA=ref$label.ont,
+ImmGen=ref2$label.ont, g=g, names=cl$name)
+head(lca2)
+
+no
+
+###
+library(celldex)
+ref <- MouseRNAseqData(cell.ont="nonna")
+translated <- cl$name[ref$label.ont]
+head(translated)
+
+###
+library(celldex)
+hpca.se <- HumanPrimaryCellAtlasData()
+hpca.se
+
+
+## Updating the BiocFileCache package fixed the error for me and I could use SingleR
+renv::install("bioc::BiocFileCache")
+## Load reference
+library(celldex)
+hpca.se <- HumanPrimaryCellAtlasData()
+hpca.se
+
+## Load Seurat object - in my case it's called OsC
+
+sce <- Seurat::as.SingleCellExperiment(OsC, assay = "RNA")
+library(SingleR)
+pred.hesc <- SingleR::SingleR(test = sce, ref = hpca.se, assay.type.test=1,
+labels = hpca.se$label.main)

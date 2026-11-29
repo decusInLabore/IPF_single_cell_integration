@@ -1,0 +1,53 @@
+project:
+  type: website
+  output-dir: ../../../../html_local/
+
+  
+  render: 
+    - Report.qmd
+    - Heatmaps.qmd
+    - Dotplots.qmd
+    - Violinplots.qmd
+    
+    
+format: 
+    html:
+      theme: minty
+      
+website:
+  title: "Report"
+  
+  
+      
+  navbar:
+     background: primary
+     search: true
+     logo: ./src/style/src/images/CRICK_Logotype_black_RGB.jpg
+     left:
+       - file: Report.qmd
+         text: "Report"
+       - text: "Plots"
+         menu:
+         - file: Heatmaps.qmd
+           text: "Heatmaps"
+         - file: Dotplots.qmd
+           text: "Dotplots"
+         - file: Violinplots.qmd
+           text: "Violinplots"
+
+  sidebar:
+    style: "docked"
+    search: true
+    contents:
+      - section: "Start"
+        contents:
+          - file: Report.qmd
+            text: "Report"
+      - section: "Plots"
+        contents:
+          - file: Heatmaps.qmd
+            text: "Heatmaps"
+          - file: Dotplots.qmd
+            text: "Dotplots"
+          - file: Violinplots.qmd
+            text: "Violinplots"

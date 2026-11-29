@@ -1,0 +1,49 @@
+---
+title: "Process map"
+format:
+  html:
+    output-ext: htm
+execute:
+  freeze: false          # always rebuilt (pass 2 of render_book.sh: rendered after every other chapter)
+jupyter: ipf578_single_cell_venv_310
+---
+
+The diagram shows the HAS1 / PLIN2 fibroblast analysis as a tube map, read **from top to bottom**. Each box is one stage. The **solid line** is the path that is followed;
+a **dotted branch** to the right marks an option that is tested or considered but not used. The path runs from the literature survey and the reference signatures (GSE135893 cells inside the object) through the detection and
+ambient audit, fibroblast subclustering, null-calibrated scoring and reference transfer with leave-one-donor-out to the **analyst decision gate** (discrete states, programme states or not resolvable). Only after the gate
+decision is recorded in the design file are the annotation column written and the new states characterised and used as sender / receiver in the cell-cell communication analysis. The map is generated from
+`process_map/process_map_spec.py` (skill general-nf-metro-dokumentation-skill). Full object (279,738 cells); discovery datasets GSE136831 and GSE128033.
+
+```{python}
+#| label: build-process-map
+import subprocess, sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd().parent / "lib"))
+from ipf578 import *
+rn_init("00_process_map.qmd")
+OUT = Path("_process_map")
+r = subprocess.run([sys.executable, "process_map/scripts/build_process_map.py", "process_map/process_map_spec.py", str(OUT), "process_map"],
+                   capture_output=True, text=True)
+print(r.stdout[-2000:], r.stderr[-2000:])
+assert r.returncode == 0, "process map check failed - see build output"
+import shutil
+for ext in ("png", "pdf"): shutil.copy(OUT / f"process_map.{ext}", __import__("ipf578")._S["fig_dir"] / f"process_map.{ext}")
+```
+
+```{python}
+#| label: show-process-map
+#| output: asis
+print(rn_figure("process_map", "Process map of the HAS1 / PLIN2 fibroblast analysis (top to bottom; full object). Solid line: selected path; "
+                "dotted branches: options tested or considered but not used."))
+```
+
+## Decisions and abbreviated labels
+
+```{python}
+#| label: decisions-table
+#| output: asis
+print(rn_tables_init())
+print(rn_table(pd.read_csv(OUT / "process_map_decisions.csv"), "process_map_decisions", "Decision points of the analysis: selected option, options tested and the basis of the decision."))
+lab = pd.read_csv(OUT / "process_map_labels.csv")
+print(rn_table(lab if len(lab) else pd.DataFrame({"note": ["no labels were abbreviated"]}), "process_map_labels", "Full names of the abbreviated station labels."))
+```

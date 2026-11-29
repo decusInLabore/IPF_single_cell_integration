@@ -1,0 +1,28 @@
+{
+  "R": {
+    "Version": "4.3.1",
+    "Repositories": [
+      {
+        "Name": "CRAN",
+        "URL": "https://packagemanager.posit.co/cran/latest"
+      }
+    ]
+  },
+  "Packages": {
+    "renv": {
+      "Package": "renv",
+      "Version": "1.0.5.9000",
+      "Source": "GitHub",
+      "RemoteType": "github",
+      "RemoteHost": "api.github.com",
+      "RemoteRepo": "renv",
+      "RemoteUsername": "rstudio",
+      "RemoteRef": "HEAD",
+      "RemoteSha": "5bc089696a96ca372f1f1ecaf0a0a4167891ed36",
+      "Requirements": [
+        "utils"
+      ],
+      "Hash": "5d235d31ba2e507a1df33c84f11133cb"
+    }
+  }
+}

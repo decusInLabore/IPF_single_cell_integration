@@ -1,0 +1,71 @@
+---
+title: "HAS1 / PLIN2 fibroblasts in IPF lung (GSE136831, GSE128033 vs GSE135893)"
+subtitle: "Can the HAS1-high and PLIN2+ fibroblasts of Habermann et al. (2020) be identified in the other two cohorts of the integrated object?"
+date: today
+jupyter: ipf578_single_cell_venv_310
+---
+
+## Overview
+
+Companion book of the main analysis ([01_main_analysis](../01_main_analysis/Main_Analysis.html){target="_blank"}), the DGE book ([02_dge_analysis](../02_dge_analysis/DGE_Analysis.html){target="_blank"}) and the METAFlux book
+([04_metaflux_analysis](../04_metaflux_analysis/METAFlux_Analysis.html){target="_blank"}). Habermann et al. (Sci Adv 2020, GSE135893) described two fibroblast states in pulmonary-fibrosis lungs:
+**HAS1-high fibroblasts** (IPF-restricted, subpleural, ECM-producing) and **PLIN2+ lipofibroblast-like fibroblasts**. This book asks whether these states can be identified in the fibroblast lineage
+(`Fibroblast`, `Myofibroblast`) of the other two cohorts of the integrated object, **GSE136831 and GSE128033** (whole-cell scRNA-seq, 6,560 fibroblast-lineage cells; 58 samples, 56 of them with fibroblast-lineage cells), and, if so, how they differ between IPF and
+Control and with whom they communicate. The reference states are the **GSE135893 cells inside the object** (author labels `cta_author_GSE135893`: HAS1 High 146 cells from one IPF sample, PLIN2+ 1,139 cells from 11 samples,
+Fibroblasts 265, Myofibroblasts 929); they are never part of the discovery set and serve as the held-out validation (leave-one-donor-out). All chapters use the **full object** (279,738 cells); there is no geosketch pilot.
+
+```{python}
+#| label: key-framing
+#| output: asis
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd().parent / "lib"))
+from ipf578 import *
+from has1_plin2 import key_framing
+d, _ = load_ipf_design()
+print(key_framing(d))
+```
+
+## Chapters
+
+1. **Process map**: the analysis as a tube map with the selected path and the options tested but not used.
+2. **Literature and marker table**: 78 cited claims with supporting excerpts (59 checked against the full text; 19 claims from 9 sources flagged as not verified), 35 references and the tiered marker table (73 rows).
+3. **Reference signatures**: donor-aware pseudobulk DE of the published HAS1-high and PLIN2+ states, from the GSE135893 cells in the object (single-donor fallback for HAS1-high).
+4. **Detection and ambient audit**: detection of the candidate genes in GSE136831 and GSE128033 fibroblast-lineage cells (per dataset), ambient-RNA check of PLIN2, detection-aware signatures (`design/HAS1_PLIN2_fib_signatures.yaml`).
+5. **Fibroblast subclustering**: Leiden sweep on the discovery fibroblast lineage, marker and programme panels, PROGENy / CollecTRI activities, dataset composition.
+6. **Scores, transfer, consensus and decision brief**: per-cell scores against 1,000 detection-matched random sets, CellTypist transfer with leave-one-donor-out on GSE135893, consensus calls and the brief for the analyst gate (discrete / programme / not resolvable).
+7. **Annotation**: runs after the gate; the `cta_` column, its colours (CIEDE2000) and the save of the project object.
+8. **Abundance and correlates**: per-sample abundance (binomial GLMM with dataset covariate) and correlates (cell-type composition, donor covariates).
+9. **New states: DGE and pathways**: patient-level pseudobulk DGE, fgsea / ORA, decoupler PROGENy / CollecTRI, links to books 02 and 04.
+10. **LIANA and Tensor-cell2cell**: detection of the literature ligand-receptor axes, LIANA+ consensus per condition, patient-level DE-based CCC and Tensor-cell2cell over the 58 samples.
+11. **Multi-hop signalling chains**: A -> X -> B chains through the new states with receptor-linked pathway / TF activity in X and per-sample consistency (hypotheses).
+
+## Key findings
+
+Decision at the analyst gate (per state): **PLIN2+ fibroblasts are a discrete state** (`PLIN2pos_Fibroblast`), **HAS1-high fibroblasts are a programme state** (`HAS1prog_high_Fibroblast`, top decile of the HAS1 signature score within the fibroblast lineage, not a discrete cell type). The new column `cta_celltypes_including_HAS1_and_PLIN2_Fibs` holds 656 `HAS1prog_high_Fibroblast` cells (25 Control / 631 IPF) and 166 `PLIN2pos_Fibroblast` cells (79 Control / 87 IPF). The numbers below were read back from the result tables in `workdir/analysis_V2/has1_plin2/full/`.
+
+| question | result |
+|---|---|
+| Identification: PLIN2+ | The PLIN2+ consensus (subcluster enriched, score above the detection-matched null and CellTypist label, all three) holds 166 cells from 25 patients in both datasets; leave-one-donor-out recall on the GSE135893 reference is 0.978 (9 test donors). Discrete state. |
+| Identification: HAS1-high | The HAS1 discrete consensus holds 269 cells, all from GSE136831 (none from GSE128033); leave-one-donor-out recall is 0 (one reference donor, 146 cells). The state is therefore kept as a programme (top-decile score). |
+| Abundance (binomial GLMM, dataset as covariate) | HAS1 programme state, IPF vs Control, share of the fibroblast lineage: log odds ratio 2.34 (padj 2.3e-5). PLIN2+ share of the lineage: log odds ratio -0.21 (p 0.66, not different); as a share of all cells: log odds ratio +1.34 (padj 0.007). |
+| DGE of the new states vs the other fibroblasts (patient-level pseudobulk) | HAS1 state: 2,052 genes (884 up, 1,168 down; 13 vs 13 patients); top up genes ADAM12, CTHRC1, ENPP1, FN1, TGFBI; Hallmark EMT enriched (ORA padj 6.6e-27); PROGENy TGFb activity score 10.35. PLIN2+ state: 258 genes (152 up, 106 down; 5 vs 5 patients, provisional); up C3, CFD, C7, metallothioneins, SFRP1; PROGENy NFkB 3.49, TGFb -4.87; CollecTRI STAT3 3.77, NR1H3 5.28. |
+| Cell-cell communication: Tensor-cell2cell (rank 4) | Factor 3 is IPF-associated (patient-level padj 0.019); the HAS1 state is the sender of rank 2 of 31 in this factor (provisional, see limitations). |
+| Cell-cell communication: multi-hop chains (hypotheses) | The collagen -> integrin / SDC1 / CD44 / DDR axis gives the strongest chains into the HAS1 programme state. PDGF, WNT, IL13 and FGF7/10 axes have no hop that passes the expression and magnitude filters in IPF. |
+
+### Limitations
+
+1. **HAS1 reference state from one donor.** The published HAS1-high state is 146 cells from a single IPF sample; the leave-one-donor-out recall is 0, so the state cannot be predicted on a held-out donor. The HAS1 label is a **programme state** (top decile of the score), not a discrete cell type.
+2. **New states are sparse per sample.** With at least 5 cells, the states are present in only 15 (HAS1 programme) and 9 (PLIN2+) of the 58 samples; the Tensor-cell2cell result and the chains are provisional.
+3. **PLIN2+ DGE on 5 vs 5 patients** is provisional.
+4. **Not testable:** IPF vs Control DE within the new states and the DE-based cell-cell communication for the new states (HAS1: 12 vs 1 pseudobulks, PLIN2+: 3 vs 2; fewer than 3 per side).
+5. **Sample counts:** the two discovery datasets contribute 58 samples; 56 of them have fibroblast-lineage cells (abundance tests of the lineage share use 56, tests on all cells use 58).
+
+## How to read this book
+
+- Each chapter starts with its aim, the methods in a table and a **Best practice** box; all code is included and folded (**Show code**).
+- Figures and tables are numbered continuously through the book. Every legend has a download link (figures as pdf, tables as full Excel files; the interactive tables show the first 200 rows). Groups of figures of the same type are in drop-down menus that work without JavaScript.
+- **Statistics**: one sample per patient (one patient, SC31 in GSE128033, has two samples). Dataset and diagnosis are partly confounded (GSE128033 is IPF-rich), so dataset is a covariate in abundance, correlates and DE; abundance tests use a binomial GLMM with a sample-level random effect, DE uses patient-level pseudobulks. Benjamini-Hochberg FDR within each family.
+- **Names**: `HAS1hi_sig` / `PLIN2fib_sig` are the detection-aware reference signatures; the levels of `cta_celltypes_including_HAS1_and_PLIN2_Fibs` are discrete states or reference-programme states, according to the (per-state) gate decision.
+- **Outputs**: `workdir/analysis_V2/has1_plin2/full/` (tables), `design/HAS1_PLIN2_*` (markers, signatures, colours, literature), obs columns in `data/anndata/IPF578_full.h5ad` after the gate (`cta_celltypes_including_HAS1_and_PLIN2_Fibs`, `_color`, scores, flags; md5 and manifest row).
+- **Skill**: the procedure, thresholds and gotchas are documented in the skill `sc-HAS1-PLIN2-fib-deep-research`; the design-file section `has1_plin2` holds all parameters.

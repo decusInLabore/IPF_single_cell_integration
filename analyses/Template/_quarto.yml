@@ -1,0 +1,47 @@
+project:
+  type: website
+  output-dir: ../../../../html_local/
+
+  render:
+    - Main.qmd
+    - chapter_1.qmd
+    - chapter_template.qmd
+    
+format: 
+    html:
+      theme: minty
+      code-fold: true
+      highlight-style: arrow
+      code-line-numbers: true
+      code-copy: true
+      df-print: paged
+      highlight: default
+      toc: true
+      toc-depth: 5
+      toc-title: Contents
+      toc-location: left
+      embed-resources: true
+      output-ext: "html"
+
+
+
+website:
+  favicon: "./src/style/src/images/logo.ico"
+  sidebar:
+    logo: ./src/style/src/images/CRICK_Logotype_black_RGB.jpg
+    style: "docked"
+    search: true
+    contents:
+      - section: "Introduction and Overview"
+        contents:
+          - file: Main.qmd
+            text: "Main"
+
+      - section: "Chapter 1  Ligand and Receptor Heatmaps"
+        contents:
+          - file: chapter_1.qmd
+            test: "Receptor and Ligand Heatmaps"
+      - section: "Chapter Template  Template"
+        contents:
+          - file: chapter_template.qmd
+            test: "This is a template for new chapters"

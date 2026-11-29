@@ -1,0 +1,12 @@
+[2023-10-06 15:45:42] [INFO]    [OmnipathR] Welcome to OmnipathR!
+[2023-10-06 15:45:42] [TRACE]   [OmnipathR] Reading JSON from `/nemo/project/home/boeings/.cache/OmnipathR/cache.json` (encoding: UTF-8).
+[2023-10-06 15:45:42] [TRACE]   [OmnipathR] JSON validation successful: TRUE
+[2023-10-06 15:45:42] [INFO]    [OmnipathR] Initialized cache: `/nemo/project/home/boeings/.cache/OmnipathR`.
+[2023-10-06 15:45:42] [TRACE]   [OmnipathR] Reading JSON from `/nemo/stp/babs/working/boeings/Projects/reference_data/renv/cache/v5/R-4.3/x86_64-pc-linux-gnu/OmnipathR/3.9.8/f5df9caeda46453cf55dd2740714e2b3/OmnipathR/db/db_def.json` (encoding: UTF-8).
+[2023-10-06 15:45:42] [TRACE]   [OmnipathR] JSON validation successful: TRUE
+[2023-10-06 15:45:42] [TRACE]   [OmnipathR] Reading JSON from `/nemo/stp/babs/working/boeings/Projects/reference_data/renv/cache/v5/R-4.3/x86_64-pc-linux-gnu/OmnipathR/3.9.8/f5df9caeda46453cf55dd2740714e2b3/OmnipathR/internal/magic_bytes.json` (encoding: UTF-8).
+[2023-10-06 15:45:42] [TRACE]   [OmnipathR] JSON validation successful: TRUE
+[2023-10-06 15:45:43] [TRACE]   [OmnipathR] Reading JSON from `/nemo/stp/babs/working/boeings/Projects/reference_data/renv/cache/v5/R-4.3/x86_64-pc-linux-gnu/OmnipathR/3.9.8/f5df9caeda46453cf55dd2740714e2b3/OmnipathR/internal/urls.json` (encoding: UTF-8).
+[2023-10-06 15:45:43] [TRACE]   [OmnipathR] JSON validation successful: TRUE
+[2023-10-06 15:45:43] [TRACE]   [OmnipathR] Reading JSON from `/nemo/stp/babs/working/boeings/Projects/reference_data/renv/cache/v5/R-4.3/x86_64-pc-linux-gnu/OmnipathR/3.9.8/f5df9caeda46453cf55dd2740714e2b3/OmnipathR/internal/id_types.json` (encoding: UTF-8).
+[2023-10-06 15:45:43] [TRACE]   [OmnipathR] JSON validation successful: TRUE

@@ -1,0 +1,24 @@
+[2023-09-26 12:57:54] [INFO]    [OmnipathR] Welcome to OmnipathR!
+[2023-09-26 12:57:54] [TRACE]   [OmnipathR] Reading JSON from `/nemo/project/home/boeings/.cache/OmnipathR/cache.json` (encoding: UTF-8).
+[2023-09-26 12:57:54] [TRACE]   [OmnipathR] JSON validation successful: TRUE
+[2023-09-26 12:57:54] [INFO]    [OmnipathR] Initialized cache: `/nemo/project/home/boeings/.cache/OmnipathR`.
+[2023-09-26 12:57:54] [TRACE]   [OmnipathR] Reading JSON from `/nemo/stp/babs/working/boeings/Projects/reference_data/renv/cache/v5/R-4.3/x86_64-pc-linux-gnu/OmnipathR/3.9.8/f5df9caeda46453cf55dd2740714e2b3/OmnipathR/db/db_def.json` (encoding: UTF-8).
+[2023-09-26 12:57:54] [TRACE]   [OmnipathR] JSON validation successful: TRUE
+[2023-09-26 12:57:54] [TRACE]   [OmnipathR] Reading JSON from `/nemo/stp/babs/working/boeings/Projects/reference_data/renv/cache/v5/R-4.3/x86_64-pc-linux-gnu/OmnipathR/3.9.8/f5df9caeda46453cf55dd2740714e2b3/OmnipathR/internal/magic_bytes.json` (encoding: UTF-8).
+[2023-09-26 12:57:54] [TRACE]   [OmnipathR] JSON validation successful: TRUE
+[2023-09-26 12:57:54] [TRACE]   [OmnipathR] Reading JSON from `/nemo/stp/babs/working/boeings/Projects/reference_data/renv/cache/v5/R-4.3/x86_64-pc-linux-gnu/OmnipathR/3.9.8/f5df9caeda46453cf55dd2740714e2b3/OmnipathR/internal/urls.json` (encoding: UTF-8).
+[2023-09-26 12:57:54] [TRACE]   [OmnipathR] JSON validation successful: TRUE
+[2023-09-26 12:57:54] [TRACE]   [OmnipathR] Reading JSON from `/nemo/stp/babs/working/boeings/Projects/reference_data/renv/cache/v5/R-4.3/x86_64-pc-linux-gnu/OmnipathR/3.9.8/f5df9caeda46453cf55dd2740714e2b3/OmnipathR/internal/id_types.json` (encoding: UTF-8).
+[2023-09-26 12:57:54] [TRACE]   [OmnipathR] JSON validation successful: TRUE
+[2023-09-26 12:58:14] [INFO]    [OmnipathR] Loading database `Ensembl and OMA organism names`.
+[2023-09-26 12:58:14] [INFO]    [OmnipathR] Looking up in cache `https://www.ensembl.org/info/about/species.html`: key=7332486db7400730697234bad76ca0c8e4d00799, latest version=1.
+[2023-09-26 12:58:14] [TRACE]   [OmnipathR] Cache file path: /nemo/project/home/boeings/.cache/OmnipathR/7332486db7400730697234bad76ca0c8e4d00799-1.html
+[2023-09-26 12:58:14] [TRACE]   [OmnipathR] Looking up in cache: `https://omabrowser.org/All/oma-species.txt`.
+[2023-09-26 12:58:14] [TRACE]   [OmnipathR] Loaded data from RDS `/nemo/project/home/boeings/.cache/OmnipathR/30e690cbb55dfc63b5903ab337f34ffc2f4be397-1.rds`.
+[2023-09-26 12:58:14] [INFO]    [OmnipathR] Loaded database `Ensembl and OMA organism names`.
+[2023-09-26 12:58:14] [TRACE]   [OmnipathR] Looking up in cache: `https://ftp.ncbi.nih.gov/pub/HomoloGene/current/homologene.data`.
+[2023-09-26 12:58:15] [TRACE]   [OmnipathR] Loaded data from RDS `/nemo/project/home/boeings/.cache/OmnipathR/2ccc1998f0ab26ea421885e1334896d25db4554f-1.rds`.
+[2023-09-26 12:58:16] [SUCCESS] [OmnipathR] NCBI HomoloGene (ftp.ncbi.nih.gov): loaded 275237 records from cache
+[2023-09-26 13:04:02] [TRACE]   [OmnipathR] Looking up in cache: `https://ftp.ncbi.nih.gov/pub/HomoloGene/current/homologene.data`.
+[2023-09-26 13:04:03] [TRACE]   [OmnipathR] Loaded data from RDS `/nemo/project/home/boeings/.cache/OmnipathR/2ccc1998f0ab26ea421885e1334896d25db4554f-1.rds`.
+[2023-09-26 13:04:03] [SUCCESS] [OmnipathR] NCBI HomoloGene (ftp.ncbi.nih.gov): loaded 275237 records from cache

@@ -1,0 +1,3 @@
+"X1"	"X2"
+"sample"	"KO"	"WT"
+"path"	"/nemo/stp/babs/working/boeings/projects/papayannopoulosv/drinalda.cela/571_scRNAseq_subneut2SC24010_x_cellxgene_neutrophils_subneut2SC24010cxg/basedata/input_KO_C24.txt"	"/nemo/stp/babs/working/boeings/projects/papayannopoulosv/drinalda.cela/571_scRNAseq_subneut2SC24010_x_cellxgene_neutrophils_subneut2SC24010cxg/basedata/input_WT_C24.txt"

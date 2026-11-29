@@ -1,0 +1,34 @@
+---
+title: "IPF single-cell re-analysis V2: differential analyses"
+subtitle: "IPF vs Control: pseudobulk DGE (glmGamPoi), cell-cell communication, differential abundance and MOFAcell"
+date: today
+---
+
+## Overview
+
+This report re-runs the legacy DGE analysis of project 578 (`html_local/DGE_Analysis.html`). Raw UMI counts are summed
+per sample and cell type and IPF is compared with Control per cell type with **glmGamPoi** (R; design
+`~ diagnosis + dataset`), followed by over-representation analysis and **fgsea** on MSigDB collections. The legacy
+fibroblast sub-type contrasts (GSE135893 author labels) are included.
+
+**Cell-cell communication** (LIANA+, Python) is analysed in three ways: a descriptive consensus ranking of
+ligand-receptor interactions per condition; differential interactions built from the glmGamPoi IPF-vs-Control
+statistics of ligands and receptors; and Tensor-cell2cell decomposition of per-sample interaction scores. The resulting
+communication programmes are tested for IPF-vs-Control differences, adjusting for dataset.
+
+Cell types and objects come from the [main analysis](../01_main_analysis/Main_Analysis.html){target="_blank"}. While the
+analysis is reviewed on the 50,000-cell geosketch, the pseudobulks contain few cells per sample: those DGE results are a
+technical test; results for interpretation come from the full-object run.
+
+**Differential abundance** is tested at two levels. Cell-type proportions per sample are compared with sccomp (primary),
+propeller and scCODA, and the concordance of the three methods is reported. Milo tests neighbourhoods of the
+integrated kNN graph, so it can detect shifts within a cell type.
+
+**Multicellular factor analysis (MOFAcell)** starts with a review of the sample covariates (design, clinical, technical).
+It then fits a MOFA model with one view per cell type plus a composition view, and interprets the factors through
+covariate associations, loadings and pathway / TF enrichment.
+
+**Analysis mode.** All chapters follow one switch: `objects.use_geosketch` in `IPF578.design.yaml`, which the Slurm
+variable `IPF578_USE_GEOSKETCH=0/1` can override. Analysis parameters are in the same file (sections `dge`, `ccc`,
+`da_proportions`, `milo`, `mofa`). The geosketch over-samples rare cell states, so composition, Milo and the MOFA
+composition view are only interpretable on the full data.

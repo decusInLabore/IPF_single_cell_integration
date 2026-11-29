@@ -1,0 +1,3 @@
+level,color,family_anchor,anchor_color,rule,min_deltaE00_palette,deltaE00_pair,method,column,notebook
+HAS1prog_high_Fibroblast,#0000F0,Myofibroblast,#393B79,top decile of HAS1hi_sig null z within the discovery lineage,17.09,56.0,family shades (CIEDE2000 grid search),cta_celltypes_including_HAS1_and_PLIN2_Fibs,05_has1_plin2_fibroblasts/05_annotation_columns.ipynb
+PLIN2pos_Fibroblast,#B95505,Fibroblast,#8C564B,consensus call of all three evidence lines,16.57,56.0,family shades (CIEDE2000 grid search),cta_celltypes_including_HAS1_and_PLIN2_Fibs,05_has1_plin2_fibroblasts/05_annotation_columns.ipynb

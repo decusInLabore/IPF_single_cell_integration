@@ -1,0 +1,26 @@
+---
+title: "IPF single-cell re-analysis V2"
+subtitle: "GSE136831, GSE135893 and GSE128033 integrated with scanpy"
+date: today
+---
+
+## Overview
+
+This report re-runs the legacy Seurat V5 analysis of project 578 (`html_local/Main_Analysis.html`) in python/scanpy,
+following the house rules of the project (skill `general-project-conventions`). Every chapter is a Jupyter notebook in
+`scripts/IPF_integration/analysis_V2/01_main_analysis/`; the notebooks are executed on the Crick HPC inside the
+`r450.python310.ubuntu.22.04` container and rendered here from their stored outputs. R steps run in `%%R` cells (rpy2).
+
+**Data**: 79 lung samples (45 Control, 34 IPF) from three GEO series. The 18 COPD samples of GSE136831 that the legacy
+design labelled as IPF are excluded.
+
+**New compared to the legacy analysis**: cell calling for GSE128033 (emptyDrops), ambient RNA removal (DecontX), doublet
+removal (scDblFinder), GEO patient metadata and inferred sex, an integration benchmark (unintegrated, Harmony, BBKNN,
+scVI/scANVI with scib-metrics) and reference-based cell-type labels (scANVI) checked with CellTypist.
+
+**Objects**: `data/anndata/IPF578_full.h5ad` (all cells) and `data/anndata/IPF578_geosketch.h5ad` (50,000-cell geometric
+sketch). Chapters from "Integration benchmark" onwards run on the **geosketch** for review; after approval they are re-run
+on the full object (`USE_GEOSKETCH = False`). Figure legends name the object used.
+
+Differential expression (pseudobulk, glmGamPoi) is in the companion report
+[DGE analysis](../02_dge_analysis/DGE_Analysis.html){target="_blank"}.

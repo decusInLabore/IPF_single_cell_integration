@@ -1,0 +1,63 @@
+# _quarto.yml - project 578 IPF integration, analysis V2, book 04_metaflux_analysis (skill general-html-report-style)
+# Chapters are the Jupyter notebooks of this folder (executed on Slurm with nbconvert, rendered from stored outputs).
+project:
+  type: website
+  output-dir: ../../../../html_local/analysis_V2/04_metaflux_analysis
+  render:
+    - METAFlux_Analysis.qmd
+    - 01_metaflux_inputs.ipynb
+    - 02_metaflux_community.ipynb
+    - 03_metaflux_compartments.ipynb
+
+metadata-files:
+  - ../report_authors.yml
+
+format:
+  html:
+    theme: [default, ipf578.theme.scss]
+    css: ipf578.report.style.css
+    embed-resources: true
+    code-fold: true
+    code-summary: "Show code"
+    code-tools: false
+    highlight-style: arrow
+    code-line-numbers: true
+    code-copy: true
+    df-print: kable
+    toc: true
+    toc-depth: 5
+    toc-title: Contents
+    toc-location: left
+    number-sections: false
+    output-ext: html
+    include-before-body: _mode_banner.html   # analysis mode (geosketch / full), tools/make_mode_banner.py
+
+execute:
+  echo: true
+  freeze: auto
+
+website:
+  title: "IPF single-cell re-analysis V2: metabolic fluxes (METAFlux)"
+  favicon: logo.ico
+  search: false
+  page-footer:
+    left: "Computational Biology analysis: Stefan Boeing ([stefan.boeing@crick.ac.uk](mailto:stefan.boeing@crick.ac.uk)) · Code: [FrancisCrickInstitute/IPF_integration](https://github.com/FrancisCrickInstitute/IPF_integration){target=\"_blank\"}"
+    right: "The Francis Crick Institute · Project 578 IPF integration · bioLOGIC"
+  sidebar:
+    style: docked
+    collapse-level: 99
+    logo: crick_logo.png
+    search: false
+    contents:
+      - section: "Overview"
+        contents:
+          - file: METAFlux_Analysis.qmd
+            text: "Analysis overview"
+      - section: "METAFlux"
+        contents:
+          - file: 01_metaflux_inputs.ipynb
+            text: "1: Compartments and model inputs"
+          - file: 02_metaflux_community.ipynb
+            text: "2: Community nutrient exchange"
+          - file: 03_metaflux_compartments.ipynb
+            text: "3: Compartment fluxes and interaction modes"

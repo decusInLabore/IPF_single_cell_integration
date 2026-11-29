@@ -1,0 +1,103 @@
+# _quarto.yml - project 578 IPF integration, analysis V2, book 02_dge_analysis (skill general-html-report-style)
+# Chapters are the Jupyter notebooks of this folder (executed on Slurm with nbconvert, rendered from stored outputs).
+project:
+  type: website
+  output-dir: ../../../../html_local/analysis_V2/02_dge_analysis
+  render:
+    - DGE_Analysis.qmd
+    - 01_dge_pseudobulk.ipynb
+    - 02_dge_tables.ipynb
+    - 03_dge_volcano_ma.ipynb
+    - 04_dge_ora.ipynb
+    - 05_dge_fgsea.ipynb
+    - 06_ccc_consensus.ipynb
+    - 07_ccc_differential.ipynb
+    - 08_ccc_tensor.ipynb
+    - 09_da_proportions.ipynb
+    - 10_da_milo.ipynb
+    - 11_mofa_covariates.ipynb
+    - 12_mofa_model.ipynb
+    - 13_mofa_interpretation.ipynb
+  resources:
+    - "_process_map/*"
+
+metadata-files:
+  - ../report_authors.yml
+
+format:
+  html:
+    theme: [default, ipf578.theme.scss]
+    css: ipf578.report.style.css
+    embed-resources: true
+    code-fold: true
+    code-summary: "Show code"
+    code-tools: false
+    highlight-style: arrow
+    code-line-numbers: true
+    code-copy: true
+    df-print: kable
+    toc: true
+    toc-depth: 5
+    toc-title: Contents
+    toc-location: left
+    number-sections: false
+    output-ext: html
+    include-before-body: _mode_banner.html   # analysis mode (geosketch / full), tools/make_mode_banner.py
+
+execute:
+  echo: true
+  freeze: auto
+
+website:
+  title: "IPF single-cell re-analysis V2: differential analyses (DGE, CCC, abundance, MOFAcell)"
+  favicon: logo.ico
+  search: false
+  page-footer:
+    left: "Computational Biology analysis: Stefan Boeing ([stefan.boeing@crick.ac.uk](mailto:stefan.boeing@crick.ac.uk)) · Code: [FrancisCrickInstitute/IPF_integration](https://github.com/FrancisCrickInstitute/IPF_integration){target=\"_blank\"}"
+    right: "The Francis Crick Institute · Project 578 IPF integration · bioLOGIC"
+  sidebar:
+    style: docked
+    collapse-level: 99
+    logo: crick_logo.png
+    search: false
+    contents:
+      - section: "Overview"
+        contents:
+          - file: DGE_Analysis.qmd
+            text: "Analysis overview"
+      - section: "Differential expression"
+        contents:
+          - file: 01_dge_pseudobulk.ipynb
+            text: "Pseudobulk DGE (glmGamPoi)"
+          - file: 02_dge_tables.ipynb
+            text: "DGE tables"
+          - file: 03_dge_volcano_ma.ipynb
+            text: "Volcano, MA and violin plots"
+      - section: "Enrichment"
+        contents:
+          - file: 04_dge_ora.ipynb
+            text: "Over-representation analysis"
+          - file: 05_dge_fgsea.ipynb
+            text: "Gene set enrichment analysis (fgsea)"
+      - section: "Cell-cell communication"
+        contents:
+          - file: 06_ccc_consensus.ipynb
+            text: "LIANA consensus per condition"
+          - file: 07_ccc_differential.ipynb
+            text: "DE-based differential interactions"
+          - file: 08_ccc_tensor.ipynb
+            text: "Tensor-cell2cell across samples"
+      - section: "Differential abundance"
+        contents:
+          - file: 09_da_proportions.ipynb
+            text: "Cell-type proportions (sccomp, propeller, scCODA)"
+          - file: 10_da_milo.ipynb
+            text: "Milo neighbourhoods"
+      - section: "Multicellular factor analysis"
+        contents:
+          - file: 11_mofa_covariates.ipynb
+            text: "MOFAcell 1: sample covariates"
+          - file: 12_mofa_model.ipynb
+            text: "MOFAcell 2: factor model"
+          - file: 13_mofa_interpretation.ipynb
+            text: "MOFAcell 3: interpretation"

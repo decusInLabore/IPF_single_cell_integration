@@ -1,0 +1,62 @@
+
+```{r gene_set_prep, echo=TRUE, eval=TRUE, warning=FALSE, results=F}
+###############################################################################
+## Depending on the project, another parameter can be used for heatmap       ##
+## segmentation. The default is cluster_sampleName
+
+
+
+receptors <- sort(unique(liana_trunc$receptor.complex))
+ligands <- sort(unique(liana_trunc$ligand.complex))
+
+# ## Custom gene lists
+
+HMgeneSelections <- list()
+HMgeneSelections[["Liana_receptors"]]  <- list("Receptors" = receptors)
+HMgeneSelections[["Liana_ligands"]]  <- list("Ligands" = ligands)
+
+
+
+## Load receptors in most variable genes
+
+## Load ligands in most variable genes
+
+# 
+# HMgeneSelections[["Heatmap_Channels"]]  <- list(
+#     "VGSC" = c("Scn1a", "Scn2a", "Scn1a","Scn2a", "Scn3a", "Scn4a","Scn5a", "Scn8a", "Scn9a", "Scn10a", "Scn11a"),
+#     "VGPC" = c("Kcna2", "Kcna3", "Kcna4", "Kcna5", "Kcnb1", "Kcnb2", "Kcnc1", "Kcnc2", "Kcnc3", "Kcnc4", "Kcnd1", "Kcnd2","Kcnd3", "Kcnq1", "Kcnq2", "Kcnq3", "Kcnq4", "Kcnq5"),
+#     "CaGC" = c("Cacna1a", "Cacna1b", "Cacna1c", "Cacna1d", "Cacna1e", "Cacna1f"),
+#     "ClC" = c(
+#       "Clcn1",
+#       "Clcn2",
+#       "Clcn3",
+#       "Clcn4",
+#       "Clcn5",
+#       "Clcn6",
+#       "Clcn7",
+#       "Gabra1",
+#       "Gabra2",
+#       "Gabra3",
+#       "Gabra4",
+#       "Gabra5",
+#       "Gabra6",
+#       "Gabrb1",
+#       "Gabrb2",
+#       "Gabrb3",
+#       "Gabrb4",
+#       "Gabrb5",
+#       "Gabrg1"
+#     ),
+#     "VGSCbeta" = c("Scn1b", "Scn2b", "Scn3b", "Scn4b"),
+#     "IRPC" = c("Kcnj1", "Kcnj2","Kcnj3", "Kcnj4", "Kcnj5", "Kcnj6", "Kcnj8", "Kcnj9", "Kcnj10", "Kcnj11", "Kcnj12", "Kcnj13", "Kcnj14","Kcnj15", "Kcnj16","Kcnj18", "Kcnj19"),
+#     "HCNC" = c("Hcn1", "Hcn2", "Hcn3", "Hcn4"),
+#     "NaKExc" = c("Slc9a1", "Slc9a2", "Slc9a3", "Slc9a4","Slc9a5", "Slc9a6", "Slc9a7", "Slc9a8"),
+#     "CaSenKC" = c("Kcnma1", "Kcnma2","Kcnma3","Kcnma4", "Kcnmb1", "Kcnmb2", "Kcnmb3", "Kcnmb4"),
+#     "TrpC" = c("Trpa1","Trpa3", "Trpc1", "Trpc2","Trpc3", "Trpc4", "Trpc5", "Trpc6", "Trpc7", "Trpm1", "Trpm2","Trpm3","Trpm4", "Trpm5","Trpm6", "Trpm7","Trpm8","Trpv1","Trpv2","Trpv3", "Trpv4","Trpv5", "Trpv6")
+# )
+
+
+## done
+################################
+```
+

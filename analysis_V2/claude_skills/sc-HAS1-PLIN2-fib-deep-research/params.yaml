@@ -1,0 +1,94 @@
+# sc-HAS1-PLIN2-fib-deep-research - parameter template (project 578 values; see SKILL.md, Algorithm / Methodology)
+# In a project this block lives in the design file under the key has1_plin2 (project 578: design/IPF578.design.yaml), so that
+# chapters, skill and report read one source of truth. The analyst gate decision is recorded in gate.decision.
+reference:
+  geo: GSE135893                       # Habermann et al. 2020; the cells are INSIDE the project object (no download)
+  source: in_object
+  celltype_col: cta_author_GSE135893   # author labels of the GSE135893 cells (NaN for the other datasets)
+  donor_col: sampleName                # one sample per patient (one exception: SC31 has two samples in GSE128033)
+  patient_col: meta_Patient
+  diagnosis_col: meta_Diagnosis
+  counts_layer: counts
+  states: [HAS1 High Fibroblasts, PLIN2+ Fibroblasts, Fibroblasts, Myofibroblasts]
+  summary_types: [HAS1 High Fibroblasts, PLIN2+ Fibroblasts, Fibroblasts, Myofibroblasts, Smooth Muscle Cells, Mesothelial Cells, Macrophages, Proliferating Macrophages, AT2, Transitional AT2]
+  min_cells_pseudobulk: 10
+  consensus: {fdr: 0.05, abs_log2fc: 1.0, min_pct_higher_group: 0.20}
+scope:
+  dataset_col: meta_Dataset
+  discovery_datasets: [GSE136831, GSE128033]   # target of the search
+  validation_dataset: GSE135893                # held-out validation (leave-one-donor-out); keeps its clusterName in the new annotation column
+  lineage_types: [Fibroblast, Myofibroblast]   # clusterName levels of the fibroblast lineage
+  outgroup_types: [Pericyte, SMC]              # mural outgroup, plots only
+  use_geosketch: false                         # full object directly (analyst decision 2026-11-28)
+covariates:
+  sample: sampleName
+  group: meta_Diagnosis                        # Control / IPF
+  batch: meta_Dataset
+  donor: [meta_Age, meta_Sex_combined]
+audit:
+  target_types: [Fibroblast, Myofibroblast]
+  outgroup_types: [Pericyte, SMC]
+  ambient_sources: [Macrophage, Macrophage_Alveolar, ATII]
+  raw_layer: counts
+  detection_layer: decontX_counts
+  contamination_col: decontX_contamination
+  det_threshold: 0.5                   # decontX counts are fractional: a cell 'detects' a gene with a corrected count >= 0.5 (kept from the 632 run for comparability; raw > 0 is reported next to it)
+signatures:
+  min_pct_detected: 5.0
+  min_retained_fraction: 0.6
+  max_ambient_ratio: 1.5
+  n_genes: [15, 30]
+  fallback_pct_detected: 3.0
+identification:
+  latent: X_scANVI_none
+  n_neighbors: 15
+  resolutions: [0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.5]
+  select: {max_resolution: 1.0, min_cells: 30, min_patients: 3, min_cells_per_patient: 5}
+  null_model: {n_sets: 1000, n_bins: 20, seed: 578, q_cell: 0.05, q_subcluster: 0.05}
+  positive_control_set: lit_Lipofibroblast_LIMCH1_pos
+  transfer: {method: celltypist, min_pct_detected_genes: 5.0, balance: true, p_min: 0.5, lodo_min_cells: 30, scanvi_crosscheck: true}
+gate:
+  decision: null                       # discrete | programme | none - written by the analyst after the chapter-04 decision brief; chapter 05 stops while null
+  decided_by: null
+  date: null
+  note: null
+  discrete: {min_consensus_cells: 30, min_patients: 3, min_marker_pct_detected: 1.0}
+  programme: {min_positive_control_pct_q05: 10.0, top_quantile: 0.9, min_patients: 3, max_patient_share: 0.5}
+annotation:
+  column: cta_celltypes_including_HAS1_and_PLIN2_Fibs
+  levels:
+    programme:
+      HAS1prog_high_Fibroblast: {score: HAS1hi_sig_nullz, anchor: Myofibroblast, hue_window: 10}
+      PLIN2prog_high_Fibroblast: {score: PLIN2fib_sig_nullz, anchor: Fibroblast, hue_window: 20}
+    discrete:
+      HAS1high_Fibroblast: {anchor: Myofibroblast, hue_window: 10}
+      PLIN2pos_Fibroblast: {anchor: Fibroblast, hue_window: 20}
+  scope: discovery cells only; GSE135893 cells keep clusterName
+  overlap_rule: higher within-lineage percentile rank; ties to the first level
+  colours: {min_de00_palette: 15, min_de00_pair: 25, L_range: [30, 78], C_min: 25, grid_step: 5}
+characterisation:
+  abundance: binomial GLMM cbind(k, n-k) ~ group + dataset + (1|sample); logit-proportion LM; per-patient Wilcoxon
+  correlates: composition of the other cell types (logit fraction per sample) and donor covariates (meta_Age, meta_Sex_combined, dataset, depth, contamination)
+  correlates_collinearity_cutoff: 0.75
+  pseudobulk: {min_cells: 10, method: edgeR_QL, design: "~ group + dataset", paired_design: "~ sample + state", padj: 0.05, abs_log2fc: 0.5, sensitivity_layer: decontX_counts}
+  decoupler: [progeny, collectri]
+ccc:
+  groupby: cta_celltypes_including_HAS1_and_PLIN2_Fibs
+  sample_key: sampleName
+  condition: meta_Diagnosis
+  conditions: [Control, IPF]
+  datasets: [GSE136831, GSE128033]     # the annotation exists in the discovery datasets only
+  layer: lognorm
+  resource: consensus
+  custom_pairs: [HAS1-CD44, HAS1-HMMR, HAS3-CD44, HAS3-HMMR]
+  expr_prop: 0.1
+  min_cells: 5
+  n_perms: 1000
+  tensor_score: magnitude_rank
+  tensor_how: outer_cells
+  tensor_upper_rank: 10
+  tensor_runs: 3
+  tensor_min_sample_frac: 0.5
+  tensor_covariates: [meta_Dataset]
+  chain_hop_magnitude_rank: 0.05
+  ligand_source_min_fraction_of_max: 0.2

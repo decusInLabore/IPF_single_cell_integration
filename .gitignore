@@ -1,0 +1,10 @@
+
+# Large data objects (>50 MB) - not suitable for GitHub
+/analyses/Main_Analysis/filename.rds
+/analyses/cellxgenes_integration/filename.rds
+/analyses/cellxgenes_integration/workdir/cxgsubneut2SC24010.Seurat.Robj
+/analyses/cellxgenes_integration/workdir/cxgsubneut2SC24010.SeuratV5.obj.Rds
+
+# IDE / local R session files
+.idea/
+.Rprofile

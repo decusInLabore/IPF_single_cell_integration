@@ -1,0 +1,30 @@
+---
+title: "IPF single-cell re-analysis V2: metabolic fluxes (METAFlux)"
+subtitle: "Community flux balance analysis per sample, IPF vs Control"
+date: today
+---
+
+## Overview
+
+**METAFlux** (Huang et al. 2023, *Nature Communications* 14:4883;
+[github.com/KChen-lab/METAFlux](https://github.com/KChen-lab/METAFlux){target="_blank"}) infers metabolic fluxes from
+gene expression. Expression of the metabolic genes gives activity scores for the 13,082 reactions of the human
+genome-scale model Human1; these scores bound the reaction fluxes in a flux balance analysis solved as a quadratic
+program, constrained by the nutrients available in the medium. In single-cell data, the networks of several cell
+groups are merged into one **community** that shares a nutrient reservoir, weighted by the group fractions.
+
+Here one community model is solved **per sample** (five compartments: Epithelial, Endothelial, Myeloid, Lymphoid,
+Stromal; medium *human_blood*; 50 stratified bootstraps). Flux scores are relative (not mmol/gDW/h) and cube-root
+normalised; per-sample scores are compared between IPF and Control with a linear model adjusted for dataset.
+
+1. **Compartments and model inputs**: cell-type to compartment map, fractions per sample, inputs.
+2. **Community nutrient exchange**: uptake and release of the 1,648 exchange metabolites by the whole sample, IPF vs Control.
+3. **Compartment fluxes and interaction modes**: nutrient exchange and pathway activity per compartment, IPF vs Control,
+   and competition / cooperation / release patterns as defined in the article.
+
+Cell types and objects come from the [main analysis](../01_main_analysis/Main_Analysis.html){target="_blank"};
+differential expression and abundance are in the [DGE book](../02_dge_analysis/DGE_Analysis.html){target="_blank"}.
+
+**Analysis mode.** The chapters follow `objects.use_geosketch` in `IPF578.design.yaml` (Slurm override
+`IPF578_USE_GEOSKETCH=0/1`); parameters are in section `metaflux`. On the geosketch the compartment fractions are biased
+towards rare cells, so this run is a technical test of the pipeline.

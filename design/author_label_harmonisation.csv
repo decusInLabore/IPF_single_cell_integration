@@ -1,0 +1,72 @@
+dataset,author_label,harmonised_label,note
+GSE136831,Lymphatic,Lymphatic,reference vocabulary
+GSE136831,VE_Arterial,VE_Arterial,reference vocabulary
+GSE136831,VE_Capillary_A,VE_Capillary_A,reference vocabulary
+GSE136831,VE_Capillary_B,VE_Capillary_B,reference vocabulary
+GSE136831,VE_Peribronchial,VE_Peribronchial,reference vocabulary
+GSE136831,VE_Venous,VE_Venous,reference vocabulary
+GSE136831,ATI,ATI,reference vocabulary
+GSE136831,ATII,ATII,reference vocabulary
+GSE136831,Aberrant_Basaloid,Aberrant_Basaloid,reference vocabulary
+GSE136831,Basal,Basal,reference vocabulary
+GSE136831,Ciliated,Ciliated,reference vocabulary
+GSE136831,Club,Club,reference vocabulary
+GSE136831,Goblet,Goblet,reference vocabulary
+GSE136831,Ionocyte,Ionocyte,reference vocabulary
+GSE136831,Mesothelial,Mesothelial,reference vocabulary
+GSE136831,PNEC,PNEC,reference vocabulary
+GSE136831,B,B,reference vocabulary
+GSE136831,B_Plasma,B_Plasma,reference vocabulary
+GSE136831,ILC_A,ILC_A,reference vocabulary
+GSE136831,ILC_B,ILC_B,reference vocabulary
+GSE136831,NK,NK,reference vocabulary
+GSE136831,T,T,reference vocabulary
+GSE136831,T_Cytotoxic,T_Cytotoxic,reference vocabulary
+GSE136831,T_Regulatory,T_Regulatory,reference vocabulary
+GSE136831,DC_Langerhans,DC_Langerhans,reference vocabulary
+GSE136831,DC_Mature,DC_Mature,reference vocabulary
+GSE136831,Macrophage,Macrophage,reference vocabulary
+GSE136831,Macrophage_Alveolar,Macrophage_Alveolar,reference vocabulary
+GSE136831,Mast,Mast,reference vocabulary
+GSE136831,cDC1,cDC1,reference vocabulary
+GSE136831,cDC2,cDC2,reference vocabulary
+GSE136831,cMonocyte,cMonocyte,reference vocabulary
+GSE136831,ncMonocyte,ncMonocyte,reference vocabulary
+GSE136831,pDC,pDC,reference vocabulary
+GSE136831,Fibroblast,Fibroblast,reference vocabulary
+GSE136831,Myofibroblast,Myofibroblast,reference vocabulary
+GSE136831,Pericyte,Pericyte,reference vocabulary
+GSE136831,SMC,SMC,reference vocabulary
+GSE136831,Multiplet,Unknown,author multiplet: unlabelled
+GSE135893,Endothelial Cells,Unknown,ambiguous at reference resolution: unlabelled (scANVI assigns)
+GSE135893,Lymphatic Endothelial Cells,Lymphatic,mapped
+GSE135893,AT1,ATI,mapped
+GSE135893,AT2,ATII,mapped
+GSE135893,Basal,Basal,mapped
+GSE135893,Ciliated,Ciliated,mapped
+GSE135893,Differentiating Ciliated,Ciliated,mapped
+GSE135893,KRT5-/KRT17+,Aberrant_Basaloid,mapped
+GSE135893,MUC5AC+ High,Goblet,mapped
+GSE135893,MUC5B+,Goblet,mapped
+GSE135893,Proliferating Epithelial Cells,Unknown,ambiguous at reference resolution: unlabelled (scANVI assigns)
+GSE135893,SCGB3A2+,Club,mapped
+GSE135893,SCGB3A2+ SCGB1A1+,Club,mapped
+GSE135893,Transitional AT2,Unknown,ambiguous at reference resolution: unlabelled (scANVI assigns)
+GSE135893,B Cells,B,mapped
+GSE135893,Macrophages,Unknown,ambiguous at reference resolution: unlabelled (scANVI assigns)
+GSE135893,Mast Cells,Mast,mapped
+GSE135893,Monocytes,Unknown,ambiguous at reference resolution: unlabelled (scANVI assigns)
+GSE135893,NK Cells,NK,mapped
+GSE135893,Plasma Cells,B_Plasma,mapped
+GSE135893,Proliferating Macrophages,Unknown,ambiguous at reference resolution: unlabelled (scANVI assigns)
+GSE135893,Proliferating T Cells,Unknown,ambiguous at reference resolution: unlabelled (scANVI assigns)
+GSE135893,T Cells,Unknown,ambiguous at reference resolution: unlabelled (scANVI assigns)
+GSE135893,cDCs,Unknown,ambiguous at reference resolution: unlabelled (scANVI assigns)
+GSE135893,pDCs,pDC,mapped
+GSE135893,Fibroblasts,Fibroblast,mapped
+GSE135893,HAS1 High Fibroblasts,Fibroblast,mapped
+GSE135893,Mesothelial Cells,Mesothelial,mapped
+GSE135893,Myofibroblasts,Myofibroblast,mapped
+GSE135893,PLIN2+ Fibroblasts,Fibroblast,mapped
+GSE135893,Smooth Muscle Cells,SMC,mapped
+GSE128033,(none),Unknown,no author annotation on GEO: unlabelled

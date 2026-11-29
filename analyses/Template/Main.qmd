@@ -1,0 +1,484 @@
+---
+format:
+  html:
+    css: src/style/style.css
+---
+
+```{bash, include=FALSE, echo=FALSE, eval=FALSE}
+# R to use
+# module purge;source /camp/stp/babs/working/software/modulepath_new_software_tree_2018-08-13;module load pandoc/2.2.3.2-foss-2016b;ml R/4.0.3-foss-2020a;R
+
+ml Singularity/3.11.3
+singularity shell --bind  /nemo:/nemo,/camp:/camp /nemo/stp/babs/working/boeings/singularity_images/r431.ubuntu.22.04.sif;
+
+```
+
+```{r setup, include=FALSE}
+
+## This clearing  becomes necessary, in order to save the workspace between chapers. ##
+rm(list = ls())
+
+knitr::opts_chunk$set(
+    tidy = F,
+    tidy.opts = list(width.cutoff = 120),
+    message = FALSE,
+    warning = FALSE
+)
+
+
+if (!requireNamespace("remotes")){
+  install.packages("remotes")
+}
+
+
+if (!requireNamespace("renv")){
+  remotes::install_github("rstudio/renv")
+}
+
+if (!file.exists("renv.lock")){
+    renv::init(
+      # bare = TRUE,
+      bioconductor = TRUE,
+      prompt = FALSE
+    )
+} else {
+    renv::restore(prompt = FALSE)
+}
+
+renv::install("satijalab/Seurat@seurat5", prompt = FALSE, quiet = TRUE)
+renv::install("mojaveazure/seurat-object@seurat5", prompt = FALSE, quiet = TRUE)
+
+if (!requireNamespace("liana")){
+  renv::install("saezlab/liana")
+}
+
+library(Seurat)
+packageVersion("Seurat")
+
+```
+
+<!-- Running Individual Modules in R -->
+<!-- For example rmarkdown::render("src/modules/settings/partB.set.parameters.Rmd", output_dir = "..") -->
+
+<!-- Essential 1: Set Analysis Parameters Chapter/Module (output required later) -->
+```{r child = '_01-laod.data.and.set.parameters.qmd', eval=TRUE}
+```
+
+<!-- Optional 2: Retrieve Reference Genes from Database or Gmt file -->
+```{r child = '_02-load.or.define.gene.categories.qmd', eval=FALSE}
+```
+
+Sketching and Subsetting Seurat object
+```{r sketch, echo=TRUE, eval=TRUE, warning=FALSE, results="asis"}
+
+
+
+options(Seurat.ojbect.assay.version = "v5")
+
+## Object size
+format(object.size(OsC), units = "Gb")
+
+# format(object.size(OsC), units = "Gb")
+# [1] "65 Gb"
+
+## Sketch
+# OsC <- Seurat::SketchData(
+#     object = OsC,
+#     method = "LeverageScore",
+#     ncells = 10000,
+#     sketched.assay = "sketch"
+# )
+#
+# ## Get cellIDs for sketch assay
+# sketchCellIDs <- colnames(OsC@assays$sketch)
+#
+# OsC_sub <- subset(x = OsC, subset = cellID %in% sketchCellIDs)
+#
+# ## Object size
+# format(object.size(OsC_sub), units = "Gb")
+# # [1] "29.3 Gb"
+
+## Subset Seurat object
+
+
+
+```
+
+# Running LIANA
+```{r Liana, echo=TRUE, eval=TRUE, warning=FALSE, results="asis"}
+
+# library(tidyverse)
+# library(magrittr)
+# library(liana)
+
+# CCC Resources
+#liana provides CCC resources obtained and formatted via OmnipathR which are then converted to the appropriate format to each method.
+
+# liana::show_resources()
+# A given resource can be examined like this:
+# liana::select_resource(c('OmniPath')) %>% dplyr::glimpse()
+
+# Here, we will convert LIANA's Consensus resource to murine symbols
+
+op_resource <- liana::select_resource("Consensus")[[1]]
+# op_resource_cpdb <- liana::select_resource("CellPhoneDB")[[1]]
+
+# Generate orthologous resource
+
+if (Obio@parameterList$species == "mus_musculus"){
+  cc_resource <- liana::generate_homologs(
+  op_resource = op_resource,
+  target_organism = 10090
+) # 10090 is mouse
+} else {
+  cc_resource <- op_resource
+}
+
+
+
+liana_test <- liana::liana_wrap(
+  OsC,
+  resource = 'custom', # resource has to be set to 'custom' to work with external resources
+  external_resource = cc_resource, # provide orthologous resource
+  idents_col = "clusterName",
+  assay = "RNA",
+  method = c("natmi", "connectome", "logfc", "sca", "cellphonedb")
+)
+
+## Aggregate results
+liana_test <- liana_test %>%
+  liana::liana_aggregate()
+
+
+# CCC Methods
+# Each of the resources can then be run with any of the following methods:
+# liana::show_methods()
+
+# Examine Seurat object, if needed
+# OsC  %>% dplyr::glimpse()
+
+## Run liana wrapper on Seurat object
+
+
+# Preview, if required
+# liana_test %>% dplyr::glimpse()
+
+
+
+
+
+# Frequency Heatmap
+
+pdf("../../../../html_local/report_figures/liana.freq.hm.pdf")
+p <- liana::heat_freq(liana_test)
+print(p)
+dev.off()
+
+print(p)
+
+## order
+liana_trunc <- liana_test %>%
+   # only keep interactions concordant between methods
+  filter(aggregate_rank <= 0.01) # note that these pvals are already corrected
+
+liana_trunc <- liana_trunc[order(liana_trunc$aggregate_rank, decreasing=F),]
+
+write.table(
+  data.frame(liana_trunc),
+  "../../../../html_local/report_tables/liana.ranked.interactions.txt",
+  sep="\t", row.names = F, quote = F
+  )
+
+DT::datatable(liana_trunc)
+
+
+##############################################################################################################
+## Liana plot                                                                                               ##
+pdf("../../../../html_local/report_figures/liana.full.pdf")
+
+nTop <- 40
+
+if (nTop > 100){
+  yTextSize <- 4
+} else if (nTop > 20){
+  yTextSize <- 6
+} else {
+  yTextSize <- 8
+}
+
+sourceGroups <- unique(liana_trunc$source)
+
+for (i in 1:length(sourceGroups)){
+
+
+  liana_temp <- liana_trunc[grep(paste0("^", sourceGroups[i], "$"), liana_trunc$source), ]
+
+  if (nrow(liana_temp) > nTop){
+    limit <- nTop
+  } else {
+    limit <- nrow(liana_temp)
+  }
+
+  liana_temp <- liana_temp[1:limit, ]
+  tempSourceGroups <- unique(liana_temp$source)
+  tempTargetGroups <- unique(liana_temp$target)
+
+  if (length(tempTargetGroups) > 10){
+    textSize <- 8
+  } else if (length(tempTargetGroups) > 5){
+    textSize <- 10
+  } else {
+    textSize <- 12
+  }
+
+  p <- liana_temp %>% liana::liana_dotplot(
+    source_groups = tempSourceGroups,
+    target_groups = tempTargetGroups,
+    ntop = nTop
+  ) + ggplot2::theme(
+    axis.text.x = ggplot2::element_text(angle = 45, hjust=1, size=textSize),
+    axis.text.y = ggplot2::element_text(size=yTextSize)
+    )
+  print(p)
+
+}
+
+dev.off()
+
+## Now temp solution: print for the report
+
+nTop <- 40
+
+if (nTop > 100){
+  yTextSize <- 4
+} else if (nTop > 20){
+  yTextSize <- 6
+} else {
+  yTextSize <- 8
+}
+
+sourceGroups <- unique(liana_trunc$source)
+
+for (i in 1:length(sourceGroups)){
+
+
+  liana_temp <- liana_trunc[grep(paste0("^", sourceGroups[i], "$"), liana_trunc$source), ]
+
+  if (nrow(liana_temp) > nTop){
+    limit <- nTop
+  } else {
+    limit <- nrow(liana_temp)
+  }
+
+  liana_temp <- liana_temp[1:limit, ]
+  tempSourceGroups <- unique(liana_temp$source)
+  tempTargetGroups <- unique(liana_temp$target)
+
+  if (length(tempTargetGroups) > 10){
+    textSize <- 8
+  } else if (length(tempTargetGroups) > 5){
+    textSize <- 10
+  } else {
+    textSize <- 12
+  }
+
+  p <- liana_temp %>% liana::liana_dotplot(
+    source_groups = tempSourceGroups,
+    target_groups = tempTargetGroups,
+    ntop = nTop
+  ) + ggplot2::theme(
+    axis.text.x = ggplot2::element_text(angle = 45, hjust=1, size=textSize),
+    axis.text.y = ggplot2::element_text(size=yTextSize)
+    )
+  print(p)
+
+}
+
+
+
+## Done Liana plot                                                                                          ##
+##############################################################################################################
+
+##############################################################################################################
+## Liana plot focused                                                                                       ##
+
+genesOfInterest <- c("CXCL9")
+
+posList <- c(
+  sapply(genesOfInterest, function(x) grep(x, liana_trunc$ligand.complex))
+)
+
+posVec <- unlist(posList)
+posGenes <- unique(liana_trunc$ligand.complex[posVec])
+
+genesOfInterestR <- c("CD79A")
+posListR <- c(
+  sapply(genesOfInterestR, function(x) grep(x, liana_trunc$receptor.complex))
+)
+
+posVecR <- unlist(posListR)
+posGenesR <- unique(liana_trunc$receptor.complex[posVecR])
+
+
+liana_test2 <- liana_trunc[liana_trunc$ligand.complex %in% posGenes | liana_trunc$receptor.complex %in% posGenesR,]
+if (nrow(liana_test2) >= 1){
+  pdf("../../../../html_local/report_figures/liana.focused.pdf")
+
+  nTop <- 40
+
+  if (nTop > 100){
+    yTextSize <- 4
+  } else if (nTop > 20){
+    yTextSize <- 6
+  } else {
+    yTextSize <- 8
+  }
+
+  sourceGroups <- unique(liana_test2$source)
+
+  for (i in 1:length(sourceGroups)){
+
+
+    liana_temp <- liana_test2[grep(paste0("^", sourceGroups[i], "$"), liana_test2$source), ]
+
+    if (nrow(liana_temp) > nTop){
+      liana_temp <- liana_temp[1:nTop, ]
+    }
+
+    tempSourceGroups <- unique(liana_temp$source)
+    tempTargetGroups <- unique(liana_temp$target)
+
+    if (length(tempTargetGroups) > 10){
+      textSize <- 8
+    } else if (length(tempTargetGroups) > 5){
+      textSize <- 10
+    } else {
+      textSize <- 12
+    }
+
+    p <- liana_temp %>% liana::liana_dotplot(
+      source_groups = tempSourceGroups,
+      target_groups = tempTargetGroups,
+      ntop = nTop
+    ) + ggplot2::theme(
+      axis.text.x = ggplot2::element_text(angle = 45, hjust=1, size=textSize),
+      axis.text.y = ggplot2::element_text(size=yTextSize)
+      )
+    print(p)
+
+  }
+
+  dev.off()
+}
+## Done Liana plot                                                                                          ##
+##############################################################################################################
+
+
+
+# Chord Freq
+
+
+
+#' Frequency ChordDiagram
+#'
+#' @inheritParams liana_dotplot
+#' @param cex label relative font size
+#'
+#' @param ... other paramters passed to `circlize::chordDiagram`
+#' @param transparency transparency
+#'
+#' @param facing axis label rotation (check `circlize::circos.text` for options)
+#' @param offset for text.
+#'
+#' @export
+biologic_chord_freq <- function(liana_res,
+                       source_groups = NULL,
+                       target_groups = NULL,
+                       cex = 1,
+                       transparency = 0.4,
+                       facing = "clockwise",
+                       adj = c(-0.5, 0.05),
+                       group_colors = NULL,
+                       ...){
+
+    # Get Frequencies for the celltypes of interest
+    freqs <- liana_res %>%
+        `if`(!is.null(source_groups),
+             filter(., source %in% source_groups),
+             .) %>%
+        `if`(!is.null(target_groups),
+             filter(., target %in% target_groups),
+             .) %>%
+        .get_freq()
+
+    celltypes <- union(colnames(freqs), rownames(freqs))
+
+    grid.col <- grDevices::colorRampPalette(
+        (RColorBrewer::brewer.pal(n = 8, name = 'Dark2'))
+    )(length(celltypes)) %>%
+        setNames(celltypes)
+
+    # 4ord plot
+    circlize::circos.clear()
+    circlize::chordDiagram(freqs,
+                           directional = 1,
+                           direction.type = c("diffHeight", "arrows"),
+                           link.arr.type = "big.arrow",
+                           transparency = transparency,
+                           grid.col = grid.col,
+                           annotationTrack = c("grid"),
+                           self.link = 1,
+                           big.gap = 7.5,
+                           small.gap = 5,
+                           ...
+    )
+
+    # Taken from https://stackoverflow.com/questions/31943102/rotate-labels-in-a-chorddiagram-r-circlize
+    circlize::circos.trackPlotRegion(track.index = 1,
+                                     panel.fun = function(x, y) {
+        xlim = circlize::get.cell.meta.data("xlim")
+        ylim = circlize::get.cell.meta.data("ylim")
+        sector.name = circlize::get.cell.meta.data("sector.index")
+        circlize::circos.text(mean(xlim), ylim[1],
+                              sector.name, facing = facing,
+                              niceFacing = TRUE, adj = adj, cex = cex)
+    }, bg.border = NA)
+
+    p <- grDevices::recordPlot()
+
+    return(p)
+}
+
+
+# Chord plot top 40 pathways
+pdf("../../../../html_local/report_figures/chord.top40.pdf")
+liana_temp <- liana_trunc[1:40,]
+
+p <- liana::chord_freq(liana_temp,
+                source_groups = unique(liana_temp$source),
+                target_groups = unique(liana_temp$target)
+                )
+
+dev.off()
+
+print(p)
+
+## Option save r-workspace for next chapter ##
+
+```
+
+
+<!-- Optional 6: (output required later): Create Integrated Seurat Object Chapter/Module -->
+```{r child = '_06-add.documentation.qmd', eval=TRUE}
+```
+
+---
+title: Report
+subtitle:  "Subtitle"
+author: Stefan Boeing^[The Francis Crick Institute, stefan.boeing@crick.ac.uk]
+date: 'Compiled: `r format(Sys.Date(), "%B %d, %Y")`'
+
+abstract: |
+    "Test"
+
+---

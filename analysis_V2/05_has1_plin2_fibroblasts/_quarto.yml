@@ -1,0 +1,96 @@
+# _quarto.yml - project 578 IPF integration, analysis V2, book 05_has1_plin2_fibroblasts (skill general-html-report-style; module skill sc-HAS1-PLIN2-fib-deep-research)
+# Chapters are the Jupyter notebooks of this folder (executed on Slurm with nbconvert, rendered from stored outputs); the process map is rendered last (render_book.sh).
+# The render list names the executed chapters (00b and 01-09, all run on the full object).
+project:
+  type: website
+  output-dir: ../../../../html_local/analysis_V2/05_has1_plin2_fibroblasts
+  render:
+    - HAS1_PLIN2_Fibroblasts.qmd
+    - 00_process_map.qmd
+    - 00b_literature_and_markers.ipynb
+    - 01_reference_signatures.ipynb
+    - 02_detectability_audit.ipynb
+    - 03_fibroblast_subclustering.ipynb
+    - 04_scores_transfer_consensus.ipynb
+    - 05_annotation_columns.ipynb
+    - 06_abundance_correlates.ipynb
+    - 07_programme_states_ipf_vs_control.ipynb
+    - 08_ccc_liana.ipynb
+    - 09_ccc_chains.ipynb
+  resources:
+    - "_process_map/*"
+
+metadata-files:
+  - ../report_authors.yml
+
+format:
+  html:
+    theme: [default, ipf578.theme.scss]
+    css: ipf578.report.style.css
+    embed-resources: true
+    code-fold: true
+    code-summary: "Show code"
+    code-tools: false
+    highlight-style: arrow
+    code-line-numbers: true
+    code-copy: true
+    df-print: kable
+    toc: true
+    toc-depth: 5
+    toc-title: Contents
+    toc-location: left
+    number-sections: false
+    output-ext: html
+    include-before-body: _mode_banner.html   # analysis mode (full object), tools/make_mode_banner.py
+
+execute:
+  echo: true
+  freeze: auto
+
+website:
+  title: "IPF single-cell re-analysis V2: HAS1 / PLIN2 fibroblasts"
+  favicon: logo.ico
+  search: false
+  page-footer:
+    left: "Computational Biology analysis: Stefan Boeing ([stefan.boeing@crick.ac.uk](mailto:stefan.boeing@crick.ac.uk)) · Code: [FrancisCrickInstitute/IPF_integration](https://github.com/FrancisCrickInstitute/IPF_integration){target=\"_blank\"}"
+    right: "The Francis Crick Institute · Project 578 IPF integration · bioLOGIC"
+  sidebar:
+    style: docked
+    collapse-level: 99
+    logo: crick_logo.png
+    search: false
+    contents:
+      - section: "Overview"
+        contents:
+          - file: HAS1_PLIN2_Fibroblasts.qmd
+            text: "Main page"
+          - file: 00_process_map.qmd
+            text: "Process map"
+          - file: 00b_literature_and_markers.ipynb
+            text: "Literature and marker table"
+      - section: "Reference signatures"
+        contents:
+          - file: 01_reference_signatures.ipynb
+            text: "Reference signatures (GSE135893 cells in the object)"
+          - file: 02_detectability_audit.ipynb
+            text: "Detection and ambient audit, detection-aware signatures"
+      - section: "Identification"
+        contents:
+          - file: 03_fibroblast_subclustering.ipynb
+            text: "Fibroblast subclustering"
+          - file: 04_scores_transfer_consensus.ipynb
+            text: "Scores, transfer, consensus and decision brief"
+          - file: 05_annotation_columns.ipynb
+            text: "Annotation (after the analyst gate)"
+      - section: "Characterisation"
+        contents:
+          - file: 06_abundance_correlates.ipynb
+            text: "Abundance and correlates"
+          - file: 07_programme_states_ipf_vs_control.ipynb
+            text: "New states: DGE and pathways"
+      - section: "Cell-cell communication"
+        contents:
+          - file: 08_ccc_liana.ipynb
+            text: "LIANA and Tensor-cell2cell"
+          - file: 09_ccc_chains.ipynb
+            text: "Multi-hop signalling chains"

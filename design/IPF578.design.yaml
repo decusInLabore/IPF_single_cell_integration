@@ -1,0 +1,379 @@
+# IPF578.design.yaml - single-cell analysis design, project 578 (skill sc-rnaseq-base-skill / general-project-conventions)
+# Derived from the legacy design file sc.design.file.csv (2024) and GEO metadata (2026-11-20).
+# Samples: IPF578.samples.csv (one row per sample; include = false rows are not analysed).
+# Every analysis section records the parameters it actually used in its report chapter.
+
+project:
+  project_id: IPF578
+  project_name: scRNA-seq IPF integration (re-analysis V2, scanpy)
+  lab: Literature                     # legacy labname; public data re-analysis
+  lims_id: IPF
+  experiment_type: sc_rna_seq
+  species: homo_sapiens
+  ensembl_release: as provided by the GEO submitters (gene symbols harmonised)   # legacy: release-89
+  gse_ids: [GSE136831, GSE135893, GSE128033]
+  pubmed: {GSE136831: "32832599", GSE135893: "32832598", GSE128033: "31221805"}
+  analyst: Stefan Boeing
+  legacy_design: scripts/IPF_integration/design/sc.design.file.csv
+  legacy_report: html_local/Main_Analysis.html, html_local/DGE_Analysis.html
+
+documentation:
+  title: IPF single-cell data re-analysis V2
+  subtitle: GSE136831, GSE135893 and GSE128033 integrated with scanpy; pseudobulk DGE with glmGamPoi
+  abstract: >-
+    Re-analysis of three public lung scRNA-seq studies (79 Control and IPF samples) in python/scanpy,
+    following the legacy Seurat V5 analysis, with added ambient RNA removal (DecontX), doublet removal
+    (scDblFinder), an integration benchmark (unintegrated, Harmony, BBKNN, scANVI; scib-metrics),
+    reference-based cell-type annotation and pseudobulk differential expression (glmGamPoi).
+
+objects:
+  dir: data/anndata
+  full: IPF578_full.h5ad
+  geosketch: IPF578_geosketch.h5ad
+  use_geosketch: true
+  geosketch_n: 50000
+  geosketch_basis: X_pca
+  geosketch_seed: 42
+
+conventions:
+  sample: sampleName
+  sample_color: sampleColor
+  sample_group: sample_group
+  cluster: clusterName
+  cluster_color: clusterColor
+  annotation_prefix: cta_
+  default_reduction_slot: X_umap
+  colour_sheet: scripts/IPF_integration/design/sample.name.and.group.colors.csv
+  patient_metadata: [meta_Dataset, meta_Diagnosis, meta_Patient, meta_Sex, meta_Age, meta_Tissue, meta_TissueSource,
+                     meta_GEO_Disease, meta_AuthorDiagnosis, meta_Site, meta_Libraries, meta_GSM, meta_BioSample,
+                     meta_SRX, meta_GPL, meta_Instrument, meta_PubMed]
+  patient_metadata_source: data/geo_metadata/ (GEO series matrix + GSM records + author supplements, 2026-11-20)
+
+decisions:                            # analyst decisions, dated
+  - {date: 2026-11-20, item: input, value: GEO count matrices (projects 564/575/577), not the legacy merged object}
+  - {date: 2026-11-20, item: COPD samples, value: "18 GSE136831 COPD samples were labelled IPF in the legacy design; relabelled COPD and excluded"}
+  - {date: 2026-11-20, item: GSE136831 IPF subjects, value: keep the 14 legacy subjects (not all 32)}
+  - {date: 2026-11-20, item: ambient RNA, value: DecontX (celda) for all datasets; GSE128033 with empty-droplet background}
+  - {date: 2026-11-20, item: cell types, value: scANVI label transfer from harmonised author labels -> clusterName; CellTypist check}
+  - {date: 2026-11-20, item: mitochondrial QC, value: "per-sample median + 3 MAD, capped at 20% (legacy fixed 5% would remove 51% of GSE136831 author-called cells)"}
+  - {date: 2026-11-21, item: cell-cycle regression, value: "evaluate none/partial/full; use a clear front-runner, otherwise no regression (best practice)"}
+  - {date: 2026-11-20, item: integration batch key, value: sampleName; Diagnosis never used as batch}
+  - {date: 2026-11-21, item: downstream analyses, value: "LIANA CCC, differential proportions (sccomp/propeller/scCODA), Milo, MOFAcell; geosketch first, central switch objects.use_geosketch"}
+
+analysis:
+  cell_calling:                       # GSE128033 ships raw droplets only
+    method: DropletUtils::emptyDrops
+    lower: 100
+    fdr: 0.001
+  qc:                                 # legacy cut-offs; per-sample overrides in the sample sheet
+    min_genes: 500
+    max_genes: 10000
+    max_pct_mt: 20                    # cap of the per-sample threshold (GSE136831 author cut-off)
+    mt_nmad: 3                        # per-sample mitochondrial threshold = median + 3 MAD (capped); replaces legacy fixed 5%
+    min_cells_per_gene: 3
+    report_mad_outliers: 5            # MADs, reported next to the fixed cut-offs (sc-best-practices QC chapter)
+  ambient:
+    method: celda::decontX
+    per: sampleName
+    background_for_raw_droplets: true
+  doublets:
+    method: scDblFinder
+    per: sampleName
+  normalisation: shifted_log (target_sum = median), layer decontX_counts
+  n_top_genes: 2000                   # legacy NtopGenes
+  n_integration_features: 3000        # legacy scNintegrationFeatures; batch-aware HVG on sampleName
+  hvg_flavor: seurat_v3
+  n_pcs: 30
+  vars_to_regress: []   # chapter 06: cell-cycle variant 'none' (2026-11-21)
+  integration_methods: [unintegrated, harmony, bbknn, scanvi]
+  integration_batch_key: sampleName
+  integration_covariates: [meta_Dataset]
+  integration_method: scANVI                 # chapter 06 benchmark (2026-11-21, geosketch)
+  integration_bio_label: cta_author_harmonised
+  cluster_resolution: 0.2
+  primary_reduction: umap
+  markers: {method: wilcoxon, groupby: clusterName}
+
+dge:
+  method: glmGamPoi pseudobulk (R)
+  pseudobulk_by: sampleName
+  counts_layer: counts                # raw UMI counts for DGE (decontX counts kept for comparison)
+  design: "~ meta_Diagnosis + meta_Dataset"
+  contrast: IPF - Control
+  min_cells_per_pseudobulk: 10
+  min_samples_per_group: 3
+  significance: {padj: 0.05, lfc: 2SD}   # legacy: |logFC| > 2 SD of the contrast and padj < 0.05
+  extra_contrasts:                     # legacy fibroblast comparisons (GSE135893 author fibroblast subtypes)
+    - HAS1HighFib_IPF_vs_Fib_Control
+    - PLIN2posFib_IPF_vs_Fib_Control
+    - HAS1HighFib_IPF_vs_Myofib_Control
+    - PLIN2posFib_IPF_vs_Myofib_Control
+    - HAS1HighFib_IPF_vs_Myofib_IPF
+    - PLIN2posFib_IPF_vs_Myofib_IPF
+    - PLIN2posFib_IPF_vs_HAS1HighFib_IPF
+
+# ---- downstream analyses of the DGE book (chapters 06-13). All chapters follow the central geosketch switch
+# objects.use_geosketch (override per Slurm job: IPF578_USE_GEOSKETCH=0/1); outputs go to workdir/analysis_V2/<analysis>/
+# {geosketch|full}/. Recipes: skills sc-pseudobulk-dge-glmgampoi, sc-cell-cell-communication-liana,
+# sc-cell-proportion-analysis, sc-milo-differential-abundance, sc-mofacell-multicellular-factors.
+ccc:                                  # cell-cell communication, LIANA+ 1.10 (chapters 06-08)
+  groupby: clusterName
+  sample_key: sampleName
+  condition: meta_Diagnosis
+  conditions: [Control, IPF]
+  layer: lognorm                      # log-normalised expression
+  resource: consensus                 # LIANA consensus LR resource
+  expr_prop: 0.1                      # min. fraction of expressing cells in sender / receiver
+  min_cells: 5                        # min. cells per cell type (per condition / sample)
+  n_perms: 1000                       # permutations of rank_aggregate (per condition)
+  magnitude_rank_cutoff: 0.01         # 'expressed' interaction in the descriptive comparison
+  focus_celltypes: [Aberrant_Basaloid, ATII, ATI, Basal, Fibroblast, Myofibroblast, Macrophage, Macrophage_Alveolar,
+                    VE_Capillary_A, VE_Peribronchial, SMC]
+  de_stat: sign(logFC) * sqrt(F)      # gene statistic from the glmGamPoi QL F test (chapter 01)
+  de_padj: 0.05                       # at least one partner significant, both partners same direction
+  tensor_score: magnitude_rank        # per-sample score stacked into the Tensor-cell2cell tensor
+  tensor_how: outer_cells
+  tensor_upper_rank: 10               # elbow search 1..10 (15 took > 4 h on the geosketch: masked NCP)
+  tensor_runs: 3                      # factorisation runs at the chosen rank (best kept)
+  tensor_min_sample_frac: 0.5         # tensor cell types: >= min_cells cells in >= 50% of the samples
+  tensor_reuse_by_sample: true        # reuse liana_by_sample.csv.gz if newer than the input object (50 min on geosketch)
+  tensor_covariates: [meta_Dataset]   # factor test: loading ~ diagnosis + dataset
+
+da_proportions:                       # differential cell-type proportions (chapter 09; template 690 module 06)
+  sample: sampleName
+  celltype: clusterName
+  factor: meta_Diagnosis
+  numerator: IPF
+  denominator: Control
+  covariates: [meta_Dataset]          # sccomp and propeller adjust for dataset; scCODA too (formula)
+  methods: [sccomp, propeller, scCODA]
+  fdr: 0.05
+  sccomp_test_logit_fc: 0.1           # sccomp_test(test_composition_above_logit_fold_change)
+  sccoda_samples: 20000
+  sccoda_warmup: 5000
+  sccoda_fdr: 0.05
+  seed: 42
+
+milo:                                 # Milo neighbourhood differential abundance, miloR (chapter 10; template 690 module 10)
+  embedding: integration_choice       # rep chosen in chapter 06 (integration_choice.json, e.g. X_scANVI_none)
+  umap: integration_choice
+  k: 50
+  d: null                             # null = all dimensions of the embedding
+  prop: 0.05                          # refined sampling of neighbourhood index cells
+  sample: sampleName
+  factor: meta_Diagnosis
+  numerator: IPF
+  denominator: Control
+  covariates: [meta_Dataset]          # dropped automatically if the design becomes rank-deficient
+  spatial_fdr: 0.1                    # Dann et al. 2022
+  mixed_frac: 0.7                     # majority clusterName fraction below this -> 'Mixed'
+  max_lfc_delta: 2                    # groupNhoods
+
+mofa:                                 # MOFAcell multicellular factor analysis (chapters 11-13; template 690 module 12)
+  sample: sampleName
+  celltype: clusterName
+  counts_layer: counts
+  min_cells: 25                       # pseudobulk profiles from < 25 cells are discarded (article)
+  min_counts: 1000
+  min_sample_frac: 0.75               # cell type becomes a view if it has a profile in >= 75% of samples
+  geosketch_overrides: {min_cells: 10, min_sample_frac: 0.5}   # sketch only (~630 cells/sample): article values give 1 view;
+                                      # the full-data run uses min_cells 25 / min_sample_frac 0.75 above
+  filter_by_expr: {min_count: 10, min_total_count: 15, large_n: 10, min_prop: 0.25}
+  marker_fdr: 0.01                    # background markers: edgeR QL, each cell type vs the rest
+  marker_lfc: 1.0
+  marker_method: voom                 # voom (limma, fast) | edgeR (QL, template; > 2 h for 906 profiles x 112 coefficients)
+  identity_top: 50                    # top markers defining the cell-type identity score
+  identity_z: -4                      # profiles with robust z < -4 are masked in their view
+  n_factors: 6                        # ~ article scale; ARD switches off unused factors
+  n_seeds: 5
+  seed: 1337
+  min_factor_r2: 1.0                  # % variance summed over views for an active factor
+  progeny_top: 500
+  categorical_covariates: [meta_Diagnosis, meta_Dataset, meta_Sex_combined, meta_Tissue, meta_TissueSource, meta_Instrument, sex_mismatch]
+  numeric_covariates: [meta_Age, cells_postQC, median_total_counts, median_genes, median_pct_mt, median_decontX_contamination]
+
+metaflux:                             # METAFlux community flux balance analysis (book 04_metaflux_analysis; Huang et al. 2023,
+                                      # Nat Commun 14:4883; github.com/KChen-lab/METAFlux @ c904a9c). One model per sample.
+  group_col: clusterName
+  compartments:                       # analyst decision 2026-11-22: ~5 compartments (article scale: 4 groups)
+    Epithelial: [ATI, ATII, Aberrant_Basaloid, Basal, Ciliated, Club, Goblet, Ionocyte, PNEC]
+    Endothelial: [VE_Arterial, VE_Capillary_A, VE_Capillary_B, VE_Peribronchial, VE_Venous, Lymphatic]
+    Myeloid: [Macrophage, Macrophage_Alveolar, cMonocyte, ncMonocyte, cDC1, cDC2, DC_Mature, DC_Langerhans, pDC]
+    Lymphoid: [T, T_Cytotoxic, T_Regulatory, NK, ILC_A, ILC_B, B, B_Plasma, Mast]
+    Stromal: [Fibroblast, Myofibroblast, Pericyte, SMC, Mesothelial]
+  medium: human_blood                 # package medium for human tissue (cell_medium = cell lines)
+  n_bootstrap: 50                     # stratified bootstraps per sample (package multi-sample example: 50)
+  seed: 1
+  min_cells_group: 10                 # a compartment with fewer cells in a sample is left out of that sample's model
+  min_cells_sample: 100
+  fractions: observed                 # observed compartment fractions of the analysed object (sketch: biased, technical run)
+  normalise: cbrt                     # cube-root normalisation of flux scores (package tutorial)
+  test_design: "~ meta_Diagnosis + meta_Dataset"   # per-sample flux ~ diagnosis + dataset (lm), BH
+  padj_cut: 0.05
+  array_parallel: 20                  # concurrent Slurm array tasks
+  osqp_threads: 1
+
+reference_gene_sets:                  # legacy database tables -> MSigDB via msigdbr (R) / GMT files
+  - {label: Hallmark Signatures, msigdb: H}
+  - {label: Pathways, msigdb: "C2:CP"}
+  - {label: GO-BP, msigdb: "C5:GO:BP"}
+  - {label: GO-MF, msigdb: "C5:GO:MF"}
+  - {label: Immunologic Signatures, msigdb: "C7:IMMUNESIGDB"}
+  - {label: Cell Type Signatures, msigdb: C8}
+  # legacy-only (not available offline): TRANSFAC_and_JASPAR_PWMs, networkcategories, LINCS_L1000, cibersort_L22
+
+biologic:                             # BioLOGIC viewer + website (module analysis_V2/03_biologic; skills sc-biologic-viewer-shinyapp,
+                                      # sc-create-biologic-website). project_id taken from the original project (sc.design.file.csv)
+  project_id: IPF
+  title: "IPF single-cell integration (GSE136831, GSE135893, GSE128033)"
+  subtitle: "scRNA-seq, 79 lungs (45 Control, 34 IPF), three studies integrated with scANVI"
+  description: "Integrated re-analysis of three public IPF single-cell RNA-seq studies (Adams 2020, Habermann 2020, Morse 2019): cell types, IPF vs Control pseudobulk DGE, cell-cell communication, differential abundance and multicellular factors."
+  lab_name: Literature                # as in the original Obio object
+  lab_categories_table: sc_lab_categories
+  data_db: sc_data
+  ref_cat_db: reference_categories_db_new
+  db_host: <DB_HOST_4>
+  db_port: 6008
+  db_user: babs
+  db_password_file: /nemo/stp/babs/working/boeings/Projects/reference_data/pwd_folder/babs.txt   # never printed
+  species: homo_sapiens
+  release: release-89
+  gene_id_column: hgnc_symbol
+  site_url: https://biologic.crick.ac.uk
+  shiny_base_path: /nemo/stp/babs/www/shiny/external/users/boeings/
+  shiny_url: https://bioinformatics.crick.ac.uk/shiny/users/boeings/
+  web_data_dir: /nemo/stp/babs/www/boeings/bioLOGIC_external/data   # served as <site_url>/mdata/<project_id>/
+  backup_stamp: "20261122"            # old entries are kept as <name>_bak<stamp> / <folder>_bak_<stamp>
+  viewer:                             # geosketch (50k) or full object follows objects.use_geosketch / IPF578_USE_GEOSKETCH
+    counts_layer: decontX_counts      # ambient-corrected counts; the app log-normalises them (NormalizeData)
+    default_split: meta_Diagnosis     # default panel split of the app
+    split_levels: [Control, IPF]      # panel order (left -> right)
+    gene_default: SFTPC
+    umaps: {UMAP: X_umap, UMAP_harmony: X_umap_harmony_none, UMAP_scVI: X_umap_scVI_none,
+            UMAP_bbknn: X_umap_bbknn_none, UMAP_unintegrated: X_umap_unintegrated}   # UMAP_1/2 = default (scANVI)
+    tsne: X_tsne
+    n_pcs: 10
+    drop_obs: [_index, barcode, cell_id, in_geosketch, background_used, cta_scanvi_prob, cta_scanvi_prob_full,
+               cta_scanvi_prob_none, cta_scanvi_prob_partial, qc_mad_outlier, qc_mt_threshold, qc_pass]
+  reference_tables:                   # CategoryView gene-set tables (reference_categories_db_new), as in the original Obio object
+    Hallmark Signatures: mysigdb_h_hallmarks
+    Pathways: mysigdb_c2_1329_canonical_pathways
+    GO-BP: GO_Biological_Process_2017
+    GO-MF: mysigdb_c5_MF
+    TF Motifs: TRANSFAC_and_JASPAR_PWMs
+    Protein Complexes: networkcategories
+    Immunologic Signatures: mysigdb_c7_immunologic_signatures
+    LINCS Down: LINCS_L1000_Chem_Pert_down
+    LINCS Up: LINCS_L1000_Chem_Pert_up
+    Cell Type Signatures: cibersort_L22
+  website:
+    default_contrast: DGE_ATII_IPF_vs_ATII_Control   # default 2D scatterplot = volcano plot of this contrast
+    dge_mode: full                    # DGE results for the gene table: full | geosketch | null (= same as the viewer object)
+    viewer_mode: geosketch            # object of the viewer / cell table (analyst decision: geosketch 50k)
+    max_colname: 63                   # MySQL column names <= 64 characters
+    report_books: [01_main_analysis, 02_dge_analysis, 04_metaflux_analysis, 05_has1_plin2_fibroblasts]   # html_local/analysis_V2/<book>; every top-level .html = a tab
+    featureview_html: FeatureView.html
+    github_html: GitHub_Repo.html     # tab: redirect to the GitHub repository (analysis_V2/03_biologic/GitHub_Repo.html)
+    github_url: https://github.com/FrancisCrickInstitute/IPF_integration
+    slides: false                     # no presentations/ folder in this project
+  experiment:                         # operational.experiments row (experiment_code = project_id)
+    name: "IPF single-cell integration (GSE136831, GSE135893, GSE128033)"
+    main_question: "How do cell types, their gene expression and their communication change in IPF compared with control lungs?"
+
+has1_plin2:                           # HAS1-high / PLIN2+ fibroblast deep-research module (book 05_has1_plin2_fibroblasts; skill sc-HAS1-PLIN2-fib-deep-research).
+                                      # Parameter template = claude_skills/sc-HAS1-PLIN2-fib-deep-research/params.yaml (project 578 values). Whole-cell scRNA-seq: reference = the GSE135893
+                                      # cells inside this object (cta_author_GSE135893); discovery = Fibroblast + Myofibroblast of GSE136831 + GSE128033; full object (analyst decisions 2026-11-28).
+                                      # gate.decision = analyst decision after the chapter-04 decision brief: one string (discrete | programme | none) or a per-state mapping; chapter 05 stops while it is null.
+  reference:
+    geo: GSE135893                       # Habermann et al. 2020; the cells are INSIDE the project object (no download)
+    source: in_object
+    celltype_col: cta_author_GSE135893   # author labels of the GSE135893 cells (NaN for the other datasets)
+    donor_col: sampleName                # one sample per patient (one exception: SC31 has two samples in GSE128033)
+    patient_col: meta_Patient
+    diagnosis_col: meta_Diagnosis
+    counts_layer: counts
+    states: [HAS1 High Fibroblasts, PLIN2+ Fibroblasts, Fibroblasts, Myofibroblasts]
+    summary_types: [HAS1 High Fibroblasts, PLIN2+ Fibroblasts, Fibroblasts, Myofibroblasts, Smooth Muscle Cells, Mesothelial Cells, Macrophages, Proliferating Macrophages, AT2, Transitional AT2]
+    min_cells_pseudobulk: 10
+    consensus: {fdr: 0.05, abs_log2fc: 1.0, min_pct_higher_group: 0.20}
+  scope:
+    dataset_col: meta_Dataset
+    discovery_datasets: [GSE136831, GSE128033]   # target of the search
+    validation_dataset: GSE135893                # held-out validation (leave-one-donor-out); keeps its clusterName in the new annotation column
+    lineage_types: [Fibroblast, Myofibroblast]   # clusterName levels of the fibroblast lineage
+    outgroup_types: [Pericyte, SMC]              # mural outgroup, plots only
+    use_geosketch: false                         # full object directly (analyst decision 2026-11-28)
+  covariates:
+    sample: sampleName
+    group: meta_Diagnosis                        # Control / IPF
+    batch: meta_Dataset
+    donor: [meta_Age, meta_Sex_combined]
+  audit:
+    target_types: [Fibroblast, Myofibroblast]
+    outgroup_types: [Pericyte, SMC]
+    ambient_sources: [Macrophage, Macrophage_Alveolar, ATII]
+    raw_layer: counts
+    detection_layer: decontX_counts
+    contamination_col: decontX_contamination
+    det_threshold: 0.5                   # decontX counts are fractional: a cell 'detects' a gene with a corrected count >= 0.5 (kept from the 632 run for comparability; raw > 0 is reported next to it)
+  signatures:
+    min_pct_detected: 5.0
+    min_retained_fraction: 0.6
+    max_ambient_ratio: 1.5
+    n_genes: [15, 30]
+    fallback_pct_detected: 3.0
+  identification:
+    latent: X_scANVI_none
+    n_neighbors: 15
+    resolutions: [0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.5]
+    select: {max_resolution: 1.0, min_cells: 30, min_patients: 3, min_cells_per_patient: 5}
+    null_model: {n_sets: 1000, n_bins: 20, seed: 578, q_cell: 0.05, q_subcluster: 0.05}
+    positive_control_set: lit_Lipofibroblast_LIMCH1_pos
+    transfer: {method: celltypist, min_pct_detected_genes: 5.0, balance: true, p_min: 0.5, lodo_min_cells: 30, scanvi_crosscheck: true}
+  gate:
+    decision: {PLIN2: discrete, HAS1: programme}   # per-state decision (analyst, 2026-11-28); a single string (discrete | programme | none) is also accepted and applies to both states
+    decided_by: Stefan Boeing
+    date: 2026-11-28
+    note: "PLIN2+ = discrete state (chapter-04 consensus of 3 evidence lines: 166 cells, 25 patients, both discovery datasets). HAS1-high = programme state (top decile of the HAS1hi_sig null z in the discovery lineage): the discrete HAS1 consensus (269 cells) came from GSE136831 only (CellTypist transfer called HAS1 in GSE136831 only), the reference state is a single donor (LODO recall 0) and consensus cells had ~2.5x library size and higher doublet scores. A cell qualifying for both gets the discrete level."
+    discrete: {min_consensus_cells: 30, min_patients: 3, min_marker_pct_detected: 1.0}
+    programme: {min_positive_control_pct_q05: 10.0, top_quantile: 0.9, min_patients: 3, max_patient_share: 0.5}
+  annotation:
+    column: cta_celltypes_including_HAS1_and_PLIN2_Fibs
+    levels:
+      programme:
+        HAS1prog_high_Fibroblast: {score: HAS1hi_sig_nullz, anchor: Myofibroblast, hue_window: 10}
+        PLIN2prog_high_Fibroblast: {score: PLIN2fib_sig_nullz, anchor: Fibroblast, hue_window: 20}
+      discrete:
+        HAS1high_Fibroblast: {anchor: Myofibroblast, hue_window: 10}
+        PLIN2pos_Fibroblast: {anchor: Fibroblast, hue_window: 20}
+    scope: discovery cells only; GSE135893 cells keep clusterName
+    overlap_rule: states of different mode (mixed decision) - the discrete state wins; two programme states - higher within-lineage percentile rank, ties to HAS1; two discrete states - cell stays unchanged
+    colours: {min_de00_palette: 15, min_de00_pair: 25, L_range: [30, 78], C_min: 25, grid_step: 5}
+  characterisation:
+    abundance: binomial GLMM cbind(k, n-k) ~ group + dataset + (1|sample); logit-proportion LM; per-patient Wilcoxon
+    correlates: composition of the other cell types (logit fraction per sample) and donor covariates (meta_Age, meta_Sex_combined, dataset, depth, contamination)
+    correlates_collinearity_cutoff: 0.75
+    pseudobulk: {min_cells: 10, method: edgeR_QL, design: "~ group + dataset", paired_design: "~ sample + state", padj: 0.05, abs_log2fc: 0.5, sensitivity_layer: decontX_counts}
+    decoupler: [progeny, collectri]
+  ccc:
+    groupby: cta_celltypes_including_HAS1_and_PLIN2_Fibs
+    sample_key: sampleName
+    condition: meta_Diagnosis
+    conditions: [Control, IPF]
+    datasets: [GSE136831, GSE128033]     # the annotation exists in the discovery datasets only
+    layer: lognorm
+    resource: consensus
+    custom_pairs: [HAS1-CD44, HAS1-HMMR, HAS3-CD44, HAS3-HMMR]
+    expr_prop: 0.1
+    min_cells: 5
+    n_perms: 1000
+    tensor_score: magnitude_rank
+    tensor_how: outer_cells
+    tensor_upper_rank: 10
+    tensor_runs: 3
+    tensor_min_sample_frac: 0.5
+    tensor_covariates: [meta_Dataset]
+    chain_hop_magnitude_rank: 0.05
+    ligand_source_min_fraction_of_max: 0.2
+
+samples_sheet: IPF578.samples.csv
